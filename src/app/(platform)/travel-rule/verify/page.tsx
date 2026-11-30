@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { getApiBase } from "@/lib/api";
@@ -8,7 +8,7 @@ import { getApiBase } from "@/lib/api";
 /**
  * Fallback deep link for wallet_gate mode — creates or resumes a checkout session.
  */
-export default function TravelRuleVerifyPage() {
+function TravelRuleVerifyInner() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const [error, setError] = useState<string | null>(null);
@@ -67,5 +67,19 @@ export default function TravelRuleVerifyPage() {
     <div className="min-h-screen flex items-center justify-center bg-slate-950 text-slate-200">
       Starting verification…
     </div>
+  );
+}
+
+export default function TravelRuleVerifyPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen flex items-center justify-center bg-slate-950 text-slate-200">
+          Starting verification…
+        </div>
+      }
+    >
+      <TravelRuleVerifyInner />
+    </Suspense>
   );
 }

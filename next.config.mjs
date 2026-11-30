@@ -74,6 +74,11 @@ const nextConfig = isGhPages
         const marketing = process.env.NEXT_PUBLIC_MARKETING_SITE_URL || "https://slicechain.io";
         const hostMatch = [{ type: "host", value: "app.slicechain.io" }];
         return [
+          {
+            source: "/checkout/:sessionId",
+            destination: "/checkout/?sessionId=:sessionId",
+            permanent: false,
+          },
           { source: "/", destination: `${marketing}/`, permanent: false, has: hostMatch },
           { source: "/landing", destination: `${marketing}/`, permanent: false, has: hostMatch },
           { source: "/terms", destination: `${marketing}/terms/`, permanent: false, has: hostMatch },

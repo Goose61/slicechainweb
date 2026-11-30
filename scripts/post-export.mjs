@@ -92,4 +92,28 @@ function buildAgentSkillsIndex() {
 
 buildAgentSkillsIndex();
 
+/** GitHub Pages: legacy Travel Rule links used /checkout/{sessionId}/ — redirect via 404.html. */
+function patchLegacyTravelRuleCheckoutRedirect() {
+  const fourOhFour = path.join(outDir, "404.html");
+  if (!fs.existsSync(fourOhFour)) {
+    console.warn("post-export: 404.html missing — legacy /checkout/:id URLs may 404 on GitHub Pages");
+    return;
+  }
+  const marker = "slicepay-legacy-checkout-redirect";
+  let html = fs.readFileSync(fourOhFour, "utf8");
+  if (html.includes(marker)) {
+    return;
+  }
+  const snippet = `<script id="${marker}">(function(){var m=location.pathname.match(/\\/checkout\\/([^/]+)\\/?$/);if(!m||!m[1]||m[1]==="index.html")return;var q=new URLSearchParams({sessionId:m[1]});location.replace(location.origin+"/checkout/?"+q.toString());})();</script>`;
+  if (/<head[^>]*>/i.test(html)) {
+    html = html.replace(/<head([^>]*)>/i, `<head$1>${snippet}`);
+  } else {
+    html = snippet + html;
+  }
+  fs.writeFileSync(fourOhFour, html);
+  console.log("post-export: patched 404.html for legacy Travel Rule checkout URLs");
+}
+
+patchLegacyTravelRuleCheckoutRedirect();
+
 console.log("post-export: cache headers and static export artifacts verified");

@@ -3,10 +3,11 @@
 import { Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import TravelRuleCheckoutClient from "@/components/checkout/TravelRuleCheckoutClient";
+import { resolveTravelRuleCheckoutSessionId } from "@/lib/travelRuleCheckoutSession";
 
 function TravelRuleCheckoutFromQuery() {
   const searchParams = useSearchParams();
-  const sessionId = searchParams.get("sessionId") || "";
+  const sessionId = resolveTravelRuleCheckoutSessionId(searchParams);
   return <TravelRuleCheckoutClient sessionId={sessionId} />;
 }
 
