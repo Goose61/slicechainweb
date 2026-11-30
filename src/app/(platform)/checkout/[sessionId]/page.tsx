@@ -177,7 +177,7 @@ export default function TravelRuleCheckoutPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-950 via-slate-900 to-slate-950 text-slate-100 p-6">
-      <motionSafe className="mx-auto max-w-lg">
+      <div className="mx-auto max-w-lg">
         <Card className="bg-slate-900/80 border-slate-700">
           <CardHeader>
             <CardTitle>Pay {session.business.name}</CardTitle>
@@ -203,12 +203,12 @@ export default function TravelRuleCheckoutPage() {
                 </div>
                 <div>
                   <Label htmlFor="wallet">Wallet address</Label>
-                  <motionSafe className="flex gap-2 mt-1">
+                  <div className="flex gap-2 mt-1">
                     <Input id="wallet" value={walletAddress} onChange={(e) => setWalletAddress(e.target.value)} required className="flex-1" />
                     <Button type="button" variant="secondary" onClick={connectSolana}>
                       Connect
                     </Button>
-                  </motionSafe>
+                  </div>
                 </div>
                 {req?.requireFullVerification && (
                   <>
@@ -250,7 +250,7 @@ export default function TravelRuleCheckoutPage() {
             )}
 
             {step === "pay" && (
-              <motionSafe className="space-y-4 text-sm text-slate-300">
+              <div className="space-y-4 text-sm text-slate-300">
                 <p className="text-green-400 font-medium">Verification complete.</p>
                 {multichainPay ? (
                   <>
@@ -282,15 +282,11 @@ export default function TravelRuleCheckoutPage() {
                 {session.paymentReference && (
                   <p className="text-xs text-slate-500 break-all">Reference: {session.paymentReference}</p>
                 )}
-              </motionSafe>
+              </div>
             )}
           </CardContent>
         </Card>
-      </motionSafe>
+      </div>
     </div>
   );
-}
-
-function motionSafe({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={className}>{children}</div>;
 }
