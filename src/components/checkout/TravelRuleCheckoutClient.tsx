@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { useParams } from "next/navigation";
 import Link from "next/link";
 import { getApiBase } from "@/lib/api";
 import { Button } from "@/components/ui/button";
@@ -36,9 +35,7 @@ type ReqPayload = {
   requireFullVerification: boolean;
 };
 
-export default function TravelRuleCheckoutPage() {
-  const params = useParams();
-  const sessionId = String(params?.sessionId || "");
+export default function TravelRuleCheckoutClient({ sessionId }: { sessionId: string }) {
   const [session, setSession] = useState<SessionPayload | null>(null);
   const [req, setReq] = useState<ReqPayload | null>(null);
   const [loading, setLoading] = useState(true);
@@ -154,6 +151,17 @@ export default function TravelRuleCheckoutPage() {
     } finally {
       setSubmitting(false);
     }
+  }
+
+  if (!sessionId) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center gap-4 bg-slate-950 text-slate-200 p-6">
+        <p>Missing checkout session. Use the link from the merchant screen.</p>
+        <Link href="/" className="text-violet-400 hover:underline">
+          Return home
+        </Link>
+      </div>
+    );
   }
 
   if (loading) {

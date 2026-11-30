@@ -19,7 +19,7 @@ export default function TravelRuleVerifyPage() {
     const sessionId = searchParams.get("sessionId");
 
     if (sessionId) {
-      router.replace(`/checkout/${sessionId}`);
+      router.replace(`/checkout/?sessionId=${encodeURIComponent(sessionId)}`);
       return;
     }
 
@@ -45,7 +45,7 @@ export default function TravelRuleVerifyPage() {
           setError("Travel Rule is not required for this merchant.");
           return;
         }
-        router.replace(`/checkout/${json.sessionId}`);
+        router.replace(`/checkout/?sessionId=${encodeURIComponent(json.sessionId)}`);
       } catch (e) {
         setError(e instanceof Error ? e.message : "Failed to load verification");
       }
