@@ -20,6 +20,9 @@ export const privacyPath = "/privacy/";
 export const securityReportPath = "/security/";
 export const securityReportPdfPath = "/slicepay-gateway-security-recheck.pdf";
 export const securityReportMarkdownPath = "/security.md";
+/** Shown on `/security/` and in the landing Security section. */
+export const securityReportDateLabel = "30 November 2026";
+export const securityReportEditionLabel = "Platform audit";
 /** Website Pay Widget integration guide */
 export const payWidgetGuidePath = "/website-pay-widget/";
 export const contactPath = "/contact/";
@@ -183,16 +186,17 @@ export const securitySection = {
   titleLead: "Safe to",
   titleEm: "check out",
   lede:
-    "SlicePay checkout is safe to use. The order amount is locked when the invoice is created, so a payment link cannot change what the shopper pays. Merchant API keys stay on your server when you create invoices there.",
+    "After an independent review in November 2026, we hardened hosted checkout, the QR terminal, and merchant APIs. Invoice amounts are locked at creation, terminal sessions require merchant login, and the public demo merchant remains available for evaluation.",
   points: [
-    "Hosted checkout accepts an invoice id only. Amounts in the URL are ignored.",
-    "Normal orders require your merchant API key. Fulfillment can succeed only once.",
-    "Payment webhooks are signed so your store can verify they came from SlicePay.",
+    "Checkout uses invoice id only — shoppers cannot change the USD amount from the payment link.",
+    "Gateway invoices require your API key on the server (or an authenticated dashboard session); the legacy STATIC- bypass was removed.",
+    "QR payments bind to authenticated terminal sessions and on-chain confirmation before they hit your ledger.",
+    "Payment webhooks are HMAC-signed with a unique event id for your store to verify.",
   ],
   reportHref: "/security/",
-  reportLabel: "Read the security report",
-  downloadHref: "/slicepay-gateway-security-recheck.pdf",
-  downloadLabel: "Download PDF",
+  reportLabel: "Read the November 2026 security report",
+  downloadHref: "/security.md",
+  downloadLabel: "Download Markdown report",
 };
 
 export const heroSlides = [

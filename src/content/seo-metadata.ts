@@ -222,7 +222,7 @@ export const pageSeo = {
   security: {
     ...buildPageSeo(
       "Security report",
-      "SlicePay gateway security recheck: locked invoice amounts, signed webhooks, and the residual issues that remain.",
+      "SlicePay November 2026 security audit: QR terminal hardening, gateway controls, pentest remediation, and merchant responsibilities.",
     ),
     alternates: {
       canonical: "/security/",
@@ -230,7 +230,7 @@ export const pageSeo = {
     openGraph: {
       title: "Security report | SlicePay",
       description:
-        "Source review of SlicePay checkout and gateway invoice controls, including what holds and what is still open.",
+        "Platform security audit after November 2026 review: checkout locks, terminal session auth, remediation summary, and residual risks.",
       url: `${SITE_ORIGIN}/security/`,
       siteName: "Slice Chain · SlicePay",
       type: "article",

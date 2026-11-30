@@ -1,5 +1,12 @@
 import Link from "next/link";
-import { brandMark, logo, securityReportMarkdownPath, securityReportPdfPath } from "@/content/landing-content";
+import {
+  brandMark,
+  logo,
+  securityReportDateLabel,
+  securityReportEditionLabel,
+  securityReportMarkdownPath,
+  securityReportPdfPath,
+} from "@/content/landing-content";
 import { formatInline, parseSecurityMarkdown } from "@/lib/parseSecurityReport";
 
 export function SecurityReportPage({ markdown }: { markdown: string }) {
@@ -19,18 +26,21 @@ export function SecurityReportPage({ markdown }: { markdown: string }) {
       </header>
 
       <main className="cs-shell sr-main">
-        <p className="cs-section-label">Gateway recheck · 1 October 2026</p>
+        <p className="cs-section-label">
+          {securityReportEditionLabel} · {securityReportDateLabel}
+        </p>
         <h1 className="sr-title">{report.title}</h1>
         <p className="sr-intro">
-          A source review of SlicePay checkout and gateway invoice controls. This page is the full report.
-          Download it as a PDF or as Markdown.
+          Independent review findings remediated in application source, plus a re-check of gateway invoice controls.
+          This page is the current report. Download Markdown below, or the October 2026 gateway PDF for the earlier
+          checkout-only recheck.
         </p>
         <div className="sr-actions">
-          <a className="sr-btn sr-btn-primary" href={securityReportPdfPath} download>
-            Download PDF
-          </a>
-          <a className="sr-btn" href={securityReportMarkdownPath} download>
+          <a className="sr-btn sr-btn-primary" href={securityReportMarkdownPath} download>
             Download Markdown
+          </a>
+          <a className="sr-btn" href={securityReportPdfPath} download>
+            October 2026 gateway PDF
           </a>
         </div>
 
@@ -87,7 +97,7 @@ export function SecurityReportPage({ markdown }: { markdown: string }) {
       </main>
 
       <footer className="cs-shell cs-footer">
-        <span>SlicePay gateway security recheck</span>
+        <span>SlicePay security report · {securityReportDateLabel}</span>
         <span>
           <Link href="/">slicechain.io</Link>
           &nbsp;·&nbsp; © 2026 SliceChain Holdings Inc.
