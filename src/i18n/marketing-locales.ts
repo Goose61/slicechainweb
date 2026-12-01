@@ -9,6 +9,7 @@ export const marketingLocales = [
   "de",
   "pt",
   "ja",
+  "ha",
 ] as const;
 
 export type MarketingLocale = (typeof marketingLocales)[number];
@@ -33,6 +34,7 @@ export const marketingLocaleLabels: Record<
   de: { name: "German", nativeName: "Deutsch", hrefLang: "de", htmlLang: "de" },
   pt: { name: "Portuguese", nativeName: "Português", hrefLang: "pt", htmlLang: "pt" },
   ja: { name: "Japanese", nativeName: "日本語", hrefLang: "ja", htmlLang: "ja" },
+  ha: { name: "Hausa", nativeName: "Hausa", hrefLang: "ha", htmlLang: "ha" },
 };
 
 export function isMarketingLocale(value: string): value is MarketingLocale {
