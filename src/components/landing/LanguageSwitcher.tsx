@@ -6,6 +6,7 @@ import {
   marketingLocales,
   type MarketingLocale,
 } from "@/i18n/marketing-locales";
+import { setStoredMarketingLocale } from "@/i18n/locale-preference";
 import { localizePathname } from "@/i18n/marketing-path";
 import { useLandingContent, useMarketingLocale } from "./LandingLocaleContext";
 
@@ -26,6 +27,7 @@ export function LanguageSwitcher({ className }: { className?: string }) {
         aria-label={languageSwitcher.ariaLabel}
         onChange={(e) => {
           const next = e.target.value as MarketingLocale;
+          setStoredMarketingLocale(next);
           const href = localizePathname(pathname, next);
           window.location.href = href;
         }}

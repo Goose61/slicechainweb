@@ -19,9 +19,12 @@ import { LandingRoadmap } from "./sections/LandingRoadmap";
 import { LandingCommunity } from "./sections/LandingCommunity";
 import { LandingFooter } from "./sections/LandingFooter";
 import { LandingLocaleProvider } from "./LandingLocaleContext";
+import { MarketingLocaleRedirect } from "./MarketingLocaleRedirect";
 
 export function LandingPage({ locale }: { locale: MarketingLocale }) {
   return (
+  <>
+    <MarketingLocaleRedirect pageLocale={locale} />
     <LandingLocaleProvider locale={locale}>
       <LandingSetup />
       <LandingClientShell />
@@ -41,5 +44,6 @@ export function LandingPage({ locale }: { locale: MarketingLocale }) {
       <LandingCommunity />
       <LandingFooter />
     </LandingLocaleProvider>
+  </>
   );
 }

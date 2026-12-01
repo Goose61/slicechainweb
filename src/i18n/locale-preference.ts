@@ -1,0 +1,115 @@
+import {
+  defaultMarketingLocale,
+  isMarketingLocale,
+  type MarketingLocale,
+} from "./marketing-locales";
+
+export const MARKETING_LOCALE_COOKIE = "slicepay_marketing_locale";
+const COOKIE_MAX_AGE_SEC = 365 * 24 * 60 * 60;
+
+/** ISO 3166-1 alpha-2 → primary marketing locale when we have localized copy. */
+const COUNTRY_PRIMARY_LOCALE: Partial<Record<string, MarketingLocale>> = {
+  NG: "ha",
+  NE: "ha",
+  CN: "zh-cn",
+  MO: "zh-cn",
+  JP: "ja",
+  ES: "es",
+  MX: "es",
+  AR: "es",
+  CO: "es",
+  CL: "es",
+  PE: "es",
+  FR: "fr",
+  DE: "de",
+  AT: "de",
+  PT: "pt",
+  BR: "pt",
+};
+
+function normalizeLanguageTag(raw: string): string {
+  return raw.trim().toLowerCase().replace(/_/g, "-");
+}
+
+/** Map browser `navigator.languages` to a supported marketing locale. */
+export function localeFromBrowserLanguages(
+  languages: readonly string[] | undefined,
+): MarketingLocale | null {
+  if (!languages?.length) return null;
+
+  for (const raw of languages) {
+    const tag = normalizeLanguageTag(raw);
+    if (!tag) continue;
+
+    if (tag === "zh" || tag.startsWith("zh-")) {
+      if (tag.includes("hant") || tag === "zh-tw" || tag === "zh-hk") {
+        continue;
+      }
+      return "zh-cn";
+    }
+    if (tag.startsWith("es")) return "es";
+    if (tag.startsWith("fr")) return "fr";
+    if (tag.startsWith("de")) return "de";
+    if (tag.startsWith("pt")) return "pt";
+    if (tag.startsWith("ja")) return "ja";
+    if (tag.startsWith("ha")) return "ha";
+    if (tag.startsWith("en")) return "en";
+  }
+
+  return null;
+}
+
+/** Cloudflare visitors only (`/cdn-cgi/trace`). Returns null elsewhere. */
+export async function detectCountryCode(): Promise<string | null> {
+  if (typeof fetch === "undefined") return null;
+  try {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 2500);
+    const res = await fetch("/cdn-cgi/trace", {
+      cache: "no-store",
+      signal: controller.signal,
+    });
+    clearTimeout(timer);
+    if (!res.ok) return null;
+    const text = await res.text();
+    const line = text.split("\n").find((l) => l.startsWith("loc="));
+    const code = line?.slice(4).trim().toUpperCase();
+    return code && /^[A-Z]{2}$/.test(code) ? code : null;
+  } catch {
+    return null;
+  }
+}
+
+export function getStoredMarketingLocale(): MarketingLocale | null {
+  if (typeof document === "undefined") return null;
+  const pattern = new RegExp(
+    `(?:^|; )${MARKETING_LOCALE_COOKIE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}=([^;]*)`,
+  );
+  const match = document.cookie.match(pattern);
+  const value = match?.[1] ? decodeURIComponent(match[1]) : null;
+  return value && isMarketingLocale(value) ? value : null;
+}
+
+export function setStoredMarketingLocale(locale: MarketingLocale): void {
+  if (typeof document === "undefined") return;
+  document.cookie = `${MARKETING_LOCALE_COOKIE}=${encodeURIComponent(locale)}; Path=/; Max-Age=${COOKIE_MAX_AGE_SEC}; SameSite=Lax`;
+}
+
+/**
+ * Pick a marketing locale from country (when known) and browser languages.
+ * Country wins for mapped regions; otherwise browser; otherwise English.
+ */
+export async function inferMarketingLocaleFromVisitor(): Promise<MarketingLocale> {
+  const browser =
+    typeof navigator !== "undefined"
+      ? localeFromBrowserLanguages(navigator.languages?.length ? navigator.languages : [navigator.language])
+      : null;
+
+  const country = await detectCountryCode();
+  if (country && COUNTRY_PRIMARY_LOCALE[country]) {
+    return COUNTRY_PRIMARY_LOCALE[country]!;
+  }
+
+  if (browser) return browser;
+  return defaultMarketingLocale;
+}
