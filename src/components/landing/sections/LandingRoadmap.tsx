@@ -1,6 +1,10 @@
-import { roadmap } from "@/content/landing-content";
+"use client";
+
+import { useLandingContent } from "../LandingLocaleContext";
+
 
 export function LandingRoadmap() {
+  const { roadmap } = useLandingContent();
   return (
     <section className="section plan" id="plan">
       <div className="wrap">

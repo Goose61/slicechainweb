@@ -1,7 +1,11 @@
-import { crossChain } from "@/content/landing-content";
+"use client";
+
+import { useLandingContent } from "../LandingLocaleContext";
+
 import { DeferredChainCarousel } from "../DeferredChainCarousel";
 
 export function LandingMultiChain() {
+  const { crossChain } = useLandingContent();
   return (
     <section className="section cross-chain" id="chains">
       <div className="wrap">

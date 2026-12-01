@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import type { Map as LeafletMap } from "leaflet";
-import { maps } from "@/content/landing-content";
+import { useLandingContent } from "../LandingLocaleContext";
 import { PIZZA_MAP_LOCATIONS } from "@/lib/pizza-map-data";
 
 const STATUS_LABELS: Record<string, string> = {
@@ -44,6 +44,7 @@ function popupHtml(loc: (typeof PIZZA_MAP_LOCATIONS)[0]) {
 }
 
 export function WorldMap() {
+  const { maps } = useLandingContent();
   const mapRef = useRef<LeafletMap | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 

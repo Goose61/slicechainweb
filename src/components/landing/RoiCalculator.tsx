@@ -1,7 +1,8 @@
 "use client";
 
+import { useLandingContent } from "./LandingLocaleContext";
+
 import { useMemo } from "react";
-import { foundingMerchant } from "@/content/landing-content";
 
 const SLICEPAY_FEE = 0.019;
 const VOLUME_MIN = 1000;
@@ -39,6 +40,7 @@ export function RoiCalculator({
   onVolumeChange,
   onTraditionalFeeChange,
 }: RoiCalculatorProps) {
+  const { foundingMerchant } = useLandingContent();
   const { traditionalCost, sliceCost, monthlySavings } = useMemo(() => {
     const traditional = volume * traditionalFee;
     const slice = volume * SLICEPAY_FEE;

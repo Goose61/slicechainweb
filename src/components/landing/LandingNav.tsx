@@ -1,19 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import {
-  brandMark,
-  logo,
-  navDemoCta,
-  navCaseStudiesCta,
-  navLinks,
-  navPositioningLine,
-  navRegisterCta,
-  portalPath,
-  caseStudiesPath,
-  businessDemoPath,
-  stickyAnnouncement,
-} from "@/content/landing-content";
 import { appUrl } from "@/lib/appUrl";
 import {
   buildFoundingSignupHref,
@@ -21,17 +8,34 @@ import {
 } from "@/lib/foundingSignup";
 import { trackEvent } from "@/lib/gtag";
 import { ContactLink } from "./ContactLink";
+import { LanguageSwitcher } from "./LanguageSwitcher";
+import { useLandingContent, useMarketingLocale } from "./LandingLocaleContext";
 
 export function LandingNav() {
+  const locale = useMarketingLocale();
+  const {
+    brandMark,
+    logo,
+    navDemoCta,
+    navCaseStudiesCta,
+    navLinks,
+    navPositioningLine,
+    navRegisterCta,
+    portalPath,
+    caseStudiesPath,
+    businessDemoPath,
+    stickyAnnouncement,
+  } = useLandingContent();
+
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [registerHref, setRegisterHref] = useState(buildFoundingSignupHref());
+  const [registerHref, setRegisterHref] = useState(buildFoundingSignupHref(undefined, locale));
   const demoHref = appUrl(businessDemoPath);
   const portalHref = appUrl(portalPath);
 
   useEffect(() => {
-    setRegisterHref(buildFoundingSignupHref());
-  }, []);
+    setRegisterHref(buildFoundingSignupHref(undefined, locale));
+  }, [locale]);
 
   useEffect(() => {
     let ticking = false;
@@ -69,7 +73,7 @@ export function LandingNav() {
       window.location.pathname === "/landing"
     ) {
       e.preventDefault();
-      const href = buildFoundingSignupHref();
+      const href = buildFoundingSignupHref(undefined, locale);
       window.history.replaceState({}, "", href);
       requestFoundingSignupOpen();
       closeMenu();
@@ -122,6 +126,7 @@ export function LandingNav() {
             </p>
 
             <div className="nav-top-actions">
+              <LanguageSwitcher className="lang-switcher lang-switcher--compact" />
               <a
                 href={caseStudiesPath}
                 className="btn btn-ghost nav-case-study-btn"
@@ -191,6 +196,7 @@ export function LandingNav() {
           ))}
         </nav>
         <div className="nav-drawer-actions">
+          <LanguageSwitcher className="lang-switcher lang-switcher--drawer" />
           <a
             href={caseStudiesPath}
             className="btn btn-ghost"

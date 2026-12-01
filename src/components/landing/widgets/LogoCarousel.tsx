@@ -1,6 +1,10 @@
-import { partners } from "@/content/landing-content";
+"use client";
+
+import { useLandingContent } from "../LandingLocaleContext";
+
 
 export function LogoCarousel() {
+  const { partners } = useLandingContent();
   const items = [...partners.items, ...partners.items];
 
   return (

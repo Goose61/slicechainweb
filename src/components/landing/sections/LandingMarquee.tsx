@@ -1,6 +1,10 @@
-import { marqueeItems } from "@/content/landing-content";
+"use client";
+
+import { useLandingContent } from "../LandingLocaleContext";
+
 
 export function LandingMarquee() {
+  const { marqueeItems } = useLandingContent();
   const items = [...marqueeItems, ...marqueeItems];
   return (
     <div className="marquee">

@@ -1,3 +1,6 @@
+"use client";
+
+import type { MarketingLocale } from "@/i18n/marketing-locales";
 import { LandingSetup } from "./LandingSetup";
 import { LandingClientShell } from "./LandingClientShell";
 import { LandingGallery } from "./LandingGallery";
@@ -15,10 +18,11 @@ import { LandingSecurity } from "./sections/LandingSecurity";
 import { LandingRoadmap } from "./sections/LandingRoadmap";
 import { LandingCommunity } from "./sections/LandingCommunity";
 import { LandingFooter } from "./sections/LandingFooter";
+import { LandingLocaleProvider } from "./LandingLocaleContext";
 
-export function LandingPage() {
+export function LandingPage({ locale }: { locale: MarketingLocale }) {
   return (
-    <>
+    <LandingLocaleProvider locale={locale}>
       <LandingSetup />
       <LandingClientShell />
       <LandingNav />
@@ -36,6 +40,6 @@ export function LandingPage() {
       <LandingRoadmap />
       <LandingCommunity />
       <LandingFooter />
-    </>
+    </LandingLocaleProvider>
   );
 }

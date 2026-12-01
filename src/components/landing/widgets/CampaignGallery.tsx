@@ -1,12 +1,14 @@
 "use client";
 
+import { useLandingContent } from "../LandingLocaleContext";
+
 import { useCallback, useEffect, useState } from "react";
-import { gallery, galleryImages } from "@/content/landing-content";
 
 const SLIDE_MS = 5000;
 const FADE_MS = 800;
 
 export function CampaignGallery() {
+  const { gallery, galleryImages } = useLandingContent();
   const [active, setActive] = useState(0);
 
   const goTo = useCallback((index: number) => {

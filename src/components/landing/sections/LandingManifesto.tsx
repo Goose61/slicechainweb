@@ -1,6 +1,10 @@
-import { aboutSlicePay, brandMark, mission, platformPillars } from "@/content/landing-content";
+"use client";
+
+import { useLandingContent } from "../LandingLocaleContext";
+
 
 export function LandingManifesto() {
+  const { aboutSlicePay, brandMark, mission, platformPillars } = useLandingContent();
   return (
     <>
       <section className="section manifesto" id="mission">

@@ -1,7 +1,26 @@
-import { brandMark } from "@/content/landing-content";
-import { payWidgetSection } from "@/content/pay-widget-content";
+"use client";
+
+import { useLandingContent } from "../LandingLocaleContext";
 
 export function LandingPayWidget() {
+  const { brandMark, payWidgetSection } = useLandingContent();
+  const { stats } = payWidgetSection;
+
+  const statLabel = (raw: string) => {
+    const parts = raw.split("\n");
+    return (
+      <>
+        {parts[0]}
+        {parts[1] ? (
+          <>
+            <br />
+            {parts[1]}
+          </>
+        ) : null}
+      </>
+    );
+  };
+
   return (
     <section className="section biz pay-widget-section" id="pay-widget">
       <div className="wrap">
@@ -17,28 +36,16 @@ export function LandingPayWidget() {
             </a>
             <div className="biz-stats">
               <div className="biz-stat">
-                <div className="v">1 tag</div>
-                <div className="l">
-                  Script embed
-                  <br />
-                  or redirect
-                </div>
+                <div className="v">{stats.script.value}</div>
+                <div className="l">{statLabel(stats.script.label)}</div>
               </div>
               <div className="biz-stat">
-                <div className="v">1.6%</div>
-                <div className="l">
-                  Gateway fee
-                  <br />
-                  at checkout
-                </div>
+                <div className="v">{stats.fee.value}</div>
+                <div className="l">{statLabel(stats.fee.label)}</div>
               </div>
               <div className="biz-stat">
-                <div className="v">USDC</div>
-                <div className="l">
-                  Merchant
-                  <br />
-                  settlement
-                </div>
+                <div className="v">{stats.usdc.value}</div>
+                <div className="l">{statLabel(stats.usdc.label)}</div>
               </div>
             </div>
           </div>
@@ -47,7 +54,9 @@ export function LandingPayWidget() {
             <div className="corner-tr"></div>
             <div className="corner-bl"></div>
             <div className="corner-br"></div>
-            <h3>E-commerce &amp; {brandMark} Gateway</h3>
+            <h3>
+              {payWidgetSection.panelTitle.replace("SlicePay™", brandMark)}
+            </h3>
             <div className="biz-list">
               {payWidgetSection.features.map((row) => (
                 <div key={row.n} className="biz-row">

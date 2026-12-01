@@ -1,6 +1,10 @@
-import { team, social } from "@/content/landing-content";
+"use client";
+
+import { useLandingContent } from "../LandingLocaleContext";
+
 
 export function LandingTeam() {
+  const { team, social } = useLandingContent();
   return (
     <section className="section team" id="team">
       <div className="wrap">

@@ -1,6 +1,10 @@
-import { f6sAward } from "@/content/landing-content";
+"use client";
+
+import { useLandingContent } from "./LandingLocaleContext";
+
 
 export function LandingF6SBadge() {
+  const { f6sAward } = useLandingContent();
   return (
     <section className="fm-f6s-badge" aria-label="F6S startup ranking">
       <div className="wrap fm-f6s-badge-inner" data-reveal>

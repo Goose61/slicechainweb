@@ -1,7 +1,8 @@
 "use client";
 
+import { useLandingContent } from "./LandingLocaleContext";
+
 import dynamic from "next/dynamic";
-import { gallery } from "@/content/landing-content";
 import { LazyInView } from "./LazyInView";
 
 const CampaignGallery = dynamic(
@@ -10,15 +11,14 @@ const CampaignGallery = dynamic(
 );
 
 function GalleryPlaceholder() {
+  const { gallery } = useLandingContent();
   return (
     <section className="section memes gallery-section" id="gallery" aria-hidden="true">
       <div className="wrap">
         <div className="section-num">09 · {gallery.subtitle}</div>
         <div className="memes-head">
           <h2>
-            <span className="stroked">Campaign</span>
-            <br />
-            Gallery
+            <span className="stroked">{gallery.title}</span>
           </h2>
         </div>
         <div className="campaign-slideshow-stage" style={{ minHeight: "min(50vh, 380px)" }} />
@@ -28,6 +28,7 @@ function GalleryPlaceholder() {
 }
 
 export function LandingGallery() {
+  const { gallery } = useLandingContent();
   return (
     <LazyInView fallback={<GalleryPlaceholder />} minHeight={420} rootMargin="320px 0px">
       <CampaignGallery />

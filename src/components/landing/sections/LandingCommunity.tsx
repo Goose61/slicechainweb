@@ -1,8 +1,12 @@
-import { brandMark, businessSignupPath, employeeLoginPath } from "@/content/landing-content";
+"use client";
+
+import { useLandingContent } from "../LandingLocaleContext";
+
 import { appUrl } from "@/lib/appUrl";
 import { ContactLink } from "../ContactLink";
 
 export function LandingCommunity() {
+  const { brandMark, businessSignupPath, employeeLoginPath } = useLandingContent();
   const employeeLoginHref = appUrl(employeeLoginPath);
 
   return (

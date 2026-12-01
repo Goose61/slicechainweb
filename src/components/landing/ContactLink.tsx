@@ -1,8 +1,8 @@
 "use client";
 
+import { useLandingContent } from "./LandingLocaleContext";
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { social } from "@/content/landing-content";
 
 type ContactLinkProps = {
   className?: string;
@@ -17,11 +17,12 @@ type ContactLinkProps = {
  * email-decode.min.js out of the landing page's critical request chain.
  */
 export function ContactLink({ className, children, onClick }: ContactLinkProps) {
+  const { social } = useLandingContent();
   const [href, setHref] = useState<string | undefined>(undefined);
 
   useEffect(() => {
     setHref(`mailto:${social.emailUser}@${social.emailDomain}`);
-  }, []);
+  }, [social.emailDomain, social.emailUser]);
 
   const handleClick = () => {
     if (!href) {
@@ -30,9 +31,11 @@ export function ContactLink({ className, children, onClick }: ContactLinkProps) 
     onClick?.();
   };
 
-  // When no explicit label is provided, show the address in a CF-safe form
-  // pre-hydration, then swap to the real address once the client takes over.
-  const label = children ?? (href ? `${social.emailUser}@${social.emailDomain}` : `${social.emailUser} [at] ${social.emailDomain}`);
+  const label =
+    children ??
+    (href
+      ? `${social.emailUser}@${social.emailDomain}`
+      : `${social.emailUser} [at] ${social.emailDomain}`);
 
   return (
     <a className={className} href={href} onClick={handleClick}>

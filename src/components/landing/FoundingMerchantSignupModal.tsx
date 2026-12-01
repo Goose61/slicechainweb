@@ -1,7 +1,8 @@
 "use client";
 
+import { useLandingContent } from "./LandingLocaleContext";
+
 import { useEffect, useState } from "react";
-import { foundingMerchant } from "@/content/landing-content";
 import { foundingMerchantApi } from "@/lib/api";
 import { trackEvent } from "@/lib/gtag";
 import { TermsConsentCheckbox } from "@/components/legal/TermsConsentCheckbox";
@@ -31,6 +32,7 @@ export function FoundingMerchantSignupModal({
   defaultTraditionalFee = 0.035,
   initialError,
 }: Props) {
+  const { foundingMerchant } = useLandingContent();
   const [businessName, setBusinessName] = useState("");
   const [contactName, setContactName] = useState("");
   const [email, setEmail] = useState("");

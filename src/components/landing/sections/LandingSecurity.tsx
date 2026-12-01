@@ -1,6 +1,10 @@
-import { securitySection } from "@/content/landing-content";
+"use client";
+
+import { useLandingContent } from "../LandingLocaleContext";
+
 
 export function LandingSecurity() {
+  const { securitySection } = useLandingContent();
   return (
     <section className="section security" id="security">
       <div className="wrap">

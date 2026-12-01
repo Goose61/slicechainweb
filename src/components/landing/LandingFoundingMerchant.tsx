@@ -1,8 +1,9 @@
 "use client";
 
+import { useLandingContent, useMarketingLocale } from "./LandingLocaleContext";
+
 import { useCallback, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
-import { foundingMerchant, foundingMerchantHeroImage, heroOnlineGateway } from "@/content/landing-content";
 import { foundingMerchantApi } from "@/lib/api";
 import {
   FOUNDING_SIGNUP_EVENT,
@@ -21,10 +22,6 @@ const RoiCalculator = dynamic(
     ssr: false,
     loading: () => (
       <aside className="fm-calculator fm-calculator-skeleton" aria-label="Loading ROI calculator">
-        <div className="fm-calc-top">
-          <p className="mono">{foundingMerchant.calculator.eyebrow}</p>
-          <h2 className="display fm-calc-title">{foundingMerchant.calculator.title}</h2>
-        </div>
         <div className="fm-calc-body fm-calc-body-skeleton" />
       </aside>
     ),
@@ -32,6 +29,8 @@ const RoiCalculator = dynamic(
 );
 
 export function LandingFoundingMerchant() {
+  const locale = useMarketingLocale();
+  const { foundingMerchant, foundingMerchantHeroImage, heroOnlineGateway } = useLandingContent();
   const [volume, setVolume] = useState(getDefaultRoiVolume);
   const [traditionalFee, setTraditionalFee] = useState(getDefaultTraditionalFee);
   const [signupOpen, setSignupOpen] = useState(false);
@@ -92,7 +91,7 @@ export function LandingFoundingMerchant() {
       openSignup("verify_error");
       window.history.replaceState({}, "", window.location.pathname + window.location.hash);
     } else if (openSignupParam === "1") {
-      window.history.replaceState({}, "", buildFoundingSignupHref(params));
+      window.history.replaceState({}, "", buildFoundingSignupHref(params, locale));
     }
   }, [openSignup, refreshAvailability]);
 

@@ -1,6 +1,10 @@
-import { brandMark, businesses } from "@/content/landing-content";
+"use client";
+
+import { useLandingContent } from "../LandingLocaleContext";
+
 
 export function LandingBusinesses() {
+  const { brandMark, businesses } = useLandingContent();
   return (
     <section className="section biz" id="businesses">
       <div className="wrap">

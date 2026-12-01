@@ -1,3 +1,6 @@
+import type { MarketingLocale } from "@/i18n/marketing-locales";
+import { localizeMarketingPath } from "@/i18n/localize-marketing-path";
+
 /** Shared founding-merchant signup deep link helpers. */
 
 export const FOUNDING_SIGNUP_EVENT = "slicepay:founding-signup";
@@ -42,11 +45,16 @@ export function getPreservedCampaignParams(
  * Canonical registration destination used by every founding CTA.
  * Preserves campaign query params through the signup flow.
  */
-export function buildFoundingSignupHref(search?: string | URLSearchParams): string {
+export function buildFoundingSignupHref(
+  search?: string | URLSearchParams,
+  locale: MarketingLocale = "en",
+): string {
   const params = getPreservedCampaignParams(search);
   params.set(FOUNDING_SIGNUP_PARAM, "1");
   const qs = params.toString();
-  return `/?${qs}${FOUNDING_SIGNUP_HASH}`;
+  const root = localizeMarketingPath(locale, "/");
+  const normalizedRoot = root.endsWith("/") ? root : `${root}/`;
+  return `${normalizedRoot}?${qs}${FOUNDING_SIGNUP_HASH}`;
 }
 
 /** Open the founding signup modal on the landing page (progressive enhancement). */

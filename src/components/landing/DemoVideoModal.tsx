@@ -1,7 +1,8 @@
 "use client";
 
+import { useLandingContent } from "./LandingLocaleContext";
+
 import { useEffect, useRef } from "react";
-import { demoVideoPath, foundingMerchant } from "@/content/landing-content";
 
 interface Props {
   open: boolean;
@@ -9,6 +10,7 @@ interface Props {
 }
 
 export function DemoVideoModal({ open, onClose }: Props) {
+  const { foundingMerchant, demoVideoPath } = useLandingContent();
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {

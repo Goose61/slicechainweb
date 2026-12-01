@@ -1,6 +1,10 @@
-import { supportedChainLogos } from "@/content/landing-content";
+"use client";
+
+import { useLandingContent } from "../LandingLocaleContext";
+
 
 export function ChainLogoCarousel() {
+  const { supportedChainLogos } = useLandingContent();
   const items = [...supportedChainLogos, ...supportedChainLogos];
 
   return (

@@ -1,13 +1,14 @@
+import { useLandingContent } from "../LandingLocaleContext";
 /* DO NOT MODIFY - markup copied verbatim from menos&gusto/Pizza.html lines 96–191 */
 
 "use client";
 
 import { useEffect } from "react";
-import { brandMark } from "@/content/landing-content";
 import "./oven-loader.css";
 import { initOvenLoader } from "./oven-loader";
 
 export function OvenLoader() {
+  const { brandMark } = useLandingContent();
   useEffect(() => {
     initOvenLoader();
   }, []);

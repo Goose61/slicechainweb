@@ -1,7 +1,11 @@
-import { howSteps, portalPath, slicePaySection } from "@/content/landing-content";
+"use client";
+
+import { useLandingContent } from "../LandingLocaleContext";
+
 import { appUrl } from "@/lib/appUrl";
 
 export function LandingHow() {
+  const { howSteps, portalPath, slicePaySection } = useLandingContent();
   const portalHref = appUrl(portalPath);
 
   return (

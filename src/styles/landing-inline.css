@@ -602,3 +602,20 @@ body.landing-active{background:var(--bg)!important;color:var(--bone)!important;}
   .landing-page .community-grid{grid-template-columns:1fr}
   .landing-page .map-stats{grid-template-columns:1fr}
 }
+
+.landing-page .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.landing-page .lang-switcher{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--bone-dim)}
+.landing-page .lang-switcher-select{
+  appearance:none;
+  background:var(--bg-2);
+  color:var(--bone);
+  border:1px solid var(--line);
+  border-radius:6px;
+  padding:6px 28px 6px 10px;
+  font:inherit;
+  cursor:pointer;
+  max-width:9rem;
+}
+.landing-page .lang-switcher--compact .lang-switcher-label{display:none}
+.landing-page .nav-top-actions .lang-switcher{margin-right:4px}
+.landing-page .lang-switcher--drawer{width:100%;justify-content:space-between;margin-bottom:8px}
