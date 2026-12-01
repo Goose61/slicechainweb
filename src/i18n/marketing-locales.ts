@@ -10,6 +10,9 @@ export const marketingLocales = [
   "pt",
   "ja",
   "ha",
+  "he",
+  "hi",
+  "ar",
 ] as const;
 
 export type MarketingLocale = (typeof marketingLocales)[number];
@@ -20,21 +23,25 @@ export const localizedMarketingLocales = marketingLocales.filter(
 
 export const marketingLocaleLabels: Record<
   MarketingLocale,
-  { name: string; nativeName: string; hrefLang: string; htmlLang: string }
+  { name: string; nativeName: string; hrefLang: string; htmlLang: string; dir: "ltr" | "rtl" }
 > = {
-  en: { name: "English", nativeName: "English", hrefLang: "en", htmlLang: "en" },
+  en: { name: "English", nativeName: "English", hrefLang: "en", htmlLang: "en", dir: "ltr" },
   "zh-cn": {
     name: "Chinese (Simplified)",
     nativeName: "简体中文",
     hrefLang: "zh-Hans",
     htmlLang: "zh-Hans",
+    dir: "ltr",
   },
-  es: { name: "Spanish", nativeName: "Español", hrefLang: "es", htmlLang: "es" },
-  fr: { name: "French", nativeName: "Français", hrefLang: "fr", htmlLang: "fr" },
-  de: { name: "German", nativeName: "Deutsch", hrefLang: "de", htmlLang: "de" },
-  pt: { name: "Portuguese", nativeName: "Português", hrefLang: "pt", htmlLang: "pt" },
-  ja: { name: "Japanese", nativeName: "日本語", hrefLang: "ja", htmlLang: "ja" },
-  ha: { name: "Hausa", nativeName: "Hausa", hrefLang: "ha", htmlLang: "ha" },
+  es: { name: "Spanish", nativeName: "Español", hrefLang: "es", htmlLang: "es", dir: "ltr" },
+  fr: { name: "French", nativeName: "Français", hrefLang: "fr", htmlLang: "fr", dir: "ltr" },
+  de: { name: "German", nativeName: "Deutsch", hrefLang: "de", htmlLang: "de", dir: "ltr" },
+  pt: { name: "Portuguese", nativeName: "Português", hrefLang: "pt", htmlLang: "pt", dir: "ltr" },
+  ja: { name: "Japanese", nativeName: "日本語", hrefLang: "ja", htmlLang: "ja", dir: "ltr" },
+  ha: { name: "Hausa", nativeName: "Hausa", hrefLang: "ha", htmlLang: "ha", dir: "ltr" },
+  he: { name: "Hebrew", nativeName: "עברית", hrefLang: "he", htmlLang: "he", dir: "rtl" },
+  hi: { name: "Hindi", nativeName: "हिन्दी", hrefLang: "hi", htmlLang: "hi", dir: "ltr" },
+  ar: { name: "Arabic", nativeName: "العربية", hrefLang: "ar", htmlLang: "ar", dir: "rtl" },
 };
 
 export function isMarketingLocale(value: string): value is MarketingLocale {

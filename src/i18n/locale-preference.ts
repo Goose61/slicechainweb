@@ -25,6 +25,21 @@ const COUNTRY_PRIMARY_LOCALE: Partial<Record<string, MarketingLocale>> = {
   AT: "de",
   PT: "pt",
   BR: "pt",
+  IL: "he",
+  IN: "hi",
+  SA: "ar",
+  AE: "ar",
+  EG: "ar",
+  JO: "ar",
+  MA: "ar",
+  QA: "ar",
+  KW: "ar",
+  BH: "ar",
+  OM: "ar",
+  IQ: "ar",
+  LB: "ar",
+  DZ: "ar",
+  TN: "ar",
 };
 
 function normalizeLanguageTag(raw: string): string {
@@ -53,6 +68,9 @@ export function localeFromBrowserLanguages(
     if (tag.startsWith("pt")) return "pt";
     if (tag.startsWith("ja")) return "ja";
     if (tag.startsWith("ha")) return "ha";
+    if (tag.startsWith("he") || tag === "iw") return "he";
+    if (tag.startsWith("hi")) return "hi";
+    if (tag.startsWith("ar")) return "ar";
     if (tag.startsWith("en")) return "en";
   }
 

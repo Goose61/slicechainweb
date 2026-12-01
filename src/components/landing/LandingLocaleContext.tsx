@@ -30,7 +30,12 @@ export function LandingLocaleProvider({
   const content = useMemo(() => getLandingContent(locale), [locale]);
 
   useEffect(() => {
-    document.documentElement.lang = marketingLocaleLabels[locale].htmlLang;
+    const { htmlLang, dir } = marketingLocaleLabels[locale];
+    document.documentElement.lang = htmlLang;
+    document.documentElement.dir = dir;
+    return () => {
+      document.documentElement.dir = "ltr";
+    };
   }, [locale]);
 
   return (

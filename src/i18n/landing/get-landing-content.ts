@@ -7,7 +7,10 @@ import { mergeLandingStrings } from "./merge-strings";
 import { overridesDe } from "./overrides/de";
 import { overridesEs } from "./overrides/es";
 import { overridesFr } from "./overrides/fr";
+import { overridesAr } from "./overrides/ar";
 import { overridesHa } from "./overrides/ha";
+import { overridesHe } from "./overrides/he";
+import { overridesHi } from "./overrides/hi";
 import { overridesJa } from "./overrides/ja";
 import { overridesPt } from "./overrides/pt";
 import { overridesZhCn } from "./overrides/zh-cn";
@@ -34,6 +37,9 @@ const LOCALE_OVERRIDES: Partial<Record<MarketingLocale, LandingStrings>> = {
   pt: mergeLandingStrings(defaultLandingStrings, overridesPt),
   ja: mergeLandingStrings(defaultLandingStrings, overridesJa),
   ha: mergeLandingStrings(defaultLandingStrings, overridesHa),
+  he: mergeLandingStrings(defaultLandingStrings, overridesHe),
+  hi: mergeLandingStrings(defaultLandingStrings, overridesHi),
+  ar: mergeLandingStrings(defaultLandingStrings, overridesAr),
 };
 
 function stringsForLocale(locale: MarketingLocale): LandingStrings {
