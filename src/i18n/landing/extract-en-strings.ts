@@ -184,6 +184,7 @@ export const defaultLandingStrings: LandingStrings = {
   },
   languageSwitcher: {
     label: "Language",
+    selectLabel: "Select language",
     ariaLabel: "Choose site language",
   },
 };

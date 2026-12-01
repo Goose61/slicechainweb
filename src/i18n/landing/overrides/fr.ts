@@ -51,5 +51,9 @@ export const overridesFr: LandingStringsOverride = {
     privacy: "Confidentialité",
     builtForMerchants: "Conçu pour les commerçants",
   },
-  languageSwitcher: { label: "Langue", ariaLabel: "Choisir la langue du site" },
+  languageSwitcher: {
+    label: "Langue",
+    selectLabel: "Choisir la langue",
+    ariaLabel: "Choisir la langue du site",
+  },
 };

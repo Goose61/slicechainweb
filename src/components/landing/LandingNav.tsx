@@ -10,6 +10,7 @@ import { trackEvent } from "@/lib/gtag";
 import { ContactLink } from "./ContactLink";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { useLandingContent, useMarketingLocale } from "./LandingLocaleContext";
+import { useLandingHeaderOffset } from "./useLandingHeaderOffset";
 
 export function LandingNav() {
   const locale = useMarketingLocale();
@@ -32,6 +33,8 @@ export function LandingNav() {
   const [registerHref, setRegisterHref] = useState(buildFoundingSignupHref(undefined, locale));
   const demoHref = appUrl(businessDemoPath);
   const portalHref = appUrl(portalPath);
+
+  useLandingHeaderOffset();
 
   useEffect(() => {
     setRegisterHref(buildFoundingSignupHref(undefined, locale));
@@ -96,14 +99,17 @@ export function LandingNav() {
             <span className="fm-announce-full">{stickyAnnouncement.full}</span>
             <span className="fm-announce-short">{stickyAnnouncement.short}</span>
           </p>
-          <a
-            href={registerHref}
-            className="fm-announce-cta"
-            aria-label={stickyAnnouncement.ctaAriaLabel}
-            onClick={(e) => handleRegisterClick(e, "founding_banner_click")}
-          >
-            {announceCtaLabel}
-          </a>
+          <div className="fm-announce-end">
+            <LanguageSwitcher variant="banner" />
+            <a
+              href={registerHref}
+              className="fm-announce-cta"
+              aria-label={stickyAnnouncement.ctaAriaLabel}
+              onClick={(e) => handleRegisterClick(e, "founding_banner_click")}
+            >
+              {announceCtaLabel}
+            </a>
+          </div>
         </div>
 
         <nav className={`nav nav-compact${scrolled ? " scrolled" : ""}`} id="nav">
@@ -126,7 +132,6 @@ export function LandingNav() {
             </p>
 
             <div className="nav-top-actions">
-              <LanguageSwitcher className="lang-switcher lang-switcher--compact" />
               <a
                 href={caseStudiesPath}
                 className="btn btn-ghost nav-case-study-btn"
@@ -196,7 +201,7 @@ export function LandingNav() {
           ))}
         </nav>
         <div className="nav-drawer-actions">
-          <LanguageSwitcher className="lang-switcher lang-switcher--drawer" />
+          <LanguageSwitcher variant="drawer" />
           <a
             href={caseStudiesPath}
             className="btn btn-ghost"

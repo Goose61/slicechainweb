@@ -182,7 +182,7 @@ export type LandingStrings = {
     statUsdc: string;
     statUsdcSub: string;
   };
-  languageSwitcher: { label: string; ariaLabel: string };
+  languageSwitcher: { label: string; selectLabel: string; ariaLabel: string };
 };
 
 export type DeepPartial<T> = {

@@ -43,5 +43,9 @@ export const overridesDe: LandingStringsOverride = {
     { href: "#plan", label: "Roadmap", num: "10" },
     { href: "#community", label: "Loslegen", num: "11" },
   ],
-  languageSwitcher: { label: "Sprache", ariaLabel: "Sprache der Website wählen" },
+  languageSwitcher: {
+    label: "Sprache",
+    selectLabel: "Sprache wählen",
+    ariaLabel: "Sprache der Website wählen",
+  },
 };

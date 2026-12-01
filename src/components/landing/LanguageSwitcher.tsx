@@ -1,5 +1,6 @@
 "use client";
 
+import { useId } from "react";
 import { usePathname } from "next/navigation";
 import {
   marketingLocaleLabels,
@@ -10,18 +11,36 @@ import { setStoredMarketingLocale } from "@/i18n/locale-preference";
 import { localizePathname } from "@/i18n/marketing-path";
 import { useLandingContent, useMarketingLocale } from "./LandingLocaleContext";
 
-export function LanguageSwitcher({ className }: { className?: string }) {
+type LanguageSwitcherProps = {
+  /** banner = top blue strip; drawer = mobile menu */
+  variant?: "banner" | "drawer";
+  className?: string;
+};
+
+export function LanguageSwitcher({
+  variant = "banner",
+  className,
+}: LanguageSwitcherProps) {
   const pathname = usePathname() ?? "/";
   const currentLocale = useMarketingLocale();
   const { languageSwitcher } = useLandingContent();
+  const selectId = useId();
+
+  const rootClass = [
+    "lang-switcher",
+    `lang-switcher--${variant}`,
+    className,
+  ]
+    .filter(Boolean)
+    .join(" ");
 
   return (
-    <label className={className ?? "lang-switcher"}>
-      <span className="sr-only">{languageSwitcher.ariaLabel}</span>
-      <span className="lang-switcher-label" aria-hidden="true">
-        {languageSwitcher.label}
-      </span>
+    <div className={rootClass}>
+      <label className="lang-switcher-prompt" htmlFor={selectId}>
+        {languageSwitcher.selectLabel}
+      </label>
       <select
+        id={selectId}
         className="lang-switcher-select"
         value={currentLocale}
         aria-label={languageSwitcher.ariaLabel}
@@ -38,6 +57,6 @@ export function LanguageSwitcher({ className }: { className?: string }) {
           </option>
         ))}
       </select>
-    </label>
+    </div>
   );
 }

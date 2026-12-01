@@ -331,6 +331,7 @@ export const overridesZhCn: LandingStringsOverride = {
   },
   languageSwitcher: {
     label: "语言",
+    selectLabel: "选择语言",
     ariaLabel: "选择网站语言",
   },
 };

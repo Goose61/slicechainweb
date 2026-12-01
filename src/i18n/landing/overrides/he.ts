@@ -51,5 +51,9 @@ export const overridesHe: LandingStringsOverride = {
     builtForMerchants: "נבנה לעסקים",
     disclaimer: "פלטפורמת תשלומים · לא בנק ולא מעביר כספים",
   },
-  languageSwitcher: { label: "שפה", ariaLabel: "בחרו שפת אתר" },
+  languageSwitcher: {
+    label: "שפה",
+    selectLabel: "בחירת שפה",
+    ariaLabel: "בחרו שפת אתר",
+  },
 };

@@ -43,5 +43,9 @@ export const overridesPt: LandingStringsOverride = {
     { href: "#plan", label: "Roteiro", num: "10" },
     { href: "#community", label: "Começar", num: "11" },
   ],
-  languageSwitcher: { label: "Idioma", ariaLabel: "Escolher idioma do site" },
+  languageSwitcher: {
+    label: "Idioma",
+    selectLabel: "Selecionar idioma",
+    ariaLabel: "Escolher idioma do site",
+  },
 };

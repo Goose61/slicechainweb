@@ -482,7 +482,7 @@ body::after{
 .fm-hero{
   position:relative;
   min-height:100vh;
-  padding:134px var(--pad) 64px;
+  padding:calc(var(--landing-header-h,134px) + 16px) var(--pad) 64px;
   overflow:hidden;
   isolation:isolate;
 }
@@ -867,7 +867,7 @@ body::after{
   .fm-calculator{margin-top:4px}
 }
 @media(max-width:640px){
-  .fm-hero{padding:112px var(--pad) 32px;min-height:auto}
+  .fm-hero{padding:calc(var(--landing-header-h,112px) + 8px) var(--pad) 32px;min-height:auto}
   .fm-trust,.fm-form-grid{grid-template-columns:1fr}
   .fm-actions{flex-direction:column;width:100%}
   .fm-actions .btn,.fm-calc-cta{width:100%;justify-content:center}

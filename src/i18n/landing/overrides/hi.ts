@@ -51,5 +51,9 @@ export const overridesHi: LandingStringsOverride = {
     builtForMerchants: "व्यापारियों के लिए",
     disclaimer: "भुगतान प्लेटफ़ॉर्म · बैंक या मनी ट्रांसमिटर नहीं",
   },
-  languageSwitcher: { label: "भाषा", ariaLabel: "साइट भाषा चुनें" },
+  languageSwitcher: {
+    label: "भाषा",
+    selectLabel: "भाषा चुनें",
+    ariaLabel: "साइट भाषा चुनें",
+  },
 };

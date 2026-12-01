@@ -43,5 +43,9 @@ export const overridesJa: LandingStringsOverride = {
     { href: "#plan", label: "ロードマップ", num: "10" },
     { href: "#community", label: "始める", num: "11" },
   ],
-  languageSwitcher: { label: "言語", ariaLabel: "サイトの言語を選択" },
+  languageSwitcher: {
+    label: "言語",
+    selectLabel: "言語を選択",
+    ariaLabel: "サイトの言語を選択",
+  },
 };

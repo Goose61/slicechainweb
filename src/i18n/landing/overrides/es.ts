@@ -58,5 +58,9 @@ export const overridesEs: LandingStringsOverride = {
     builtForMerchants: "Hecho para comercios",
     disclaimer: "Plataforma de pagos · No somos banco ni transmisor de dinero",
   },
-  languageSwitcher: { label: "Idioma", ariaLabel: "Elegir idioma del sitio" },
+  languageSwitcher: {
+    label: "Idioma",
+    selectLabel: "Seleccionar idioma",
+    ariaLabel: "Elegir idioma del sitio",
+  },
 };

@@ -51,5 +51,9 @@ export const overridesAr: LandingStringsOverride = {
     builtForMerchants: "صُمم للتجار",
     disclaimer: "منصة مدفوعات · ليست بنكاً أو ناقل أموال",
   },
-  languageSwitcher: { label: "اللغة", ariaLabel: "اختر لغة الموقع" },
+  languageSwitcher: {
+    label: "اللغة",
+    selectLabel: "اختر اللغة",
+    ariaLabel: "اختر لغة الموقع",
+  },
 };

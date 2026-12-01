@@ -68,5 +68,9 @@ export const overridesHa: LandingStringsOverride = {
     builtForMerchants: "An gina ma 'yan kasuwa",
     disclaimer: "Dandali na biyan kuɗi · Ba banki ko mai canja wuri ba",
   },
-  languageSwitcher: { label: "Harshe", ariaLabel: "Zaɓi harshen gidan yanar" },
+  languageSwitcher: {
+    label: "Harshe",
+    selectLabel: "Zaɓi harshe",
+    ariaLabel: "Zaɓi harshen gidan yanar",
+  },
 };
