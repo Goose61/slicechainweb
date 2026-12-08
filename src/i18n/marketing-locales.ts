@@ -47,3 +47,21 @@ export const marketingLocaleLabels: Record<
 export function isMarketingLocale(value: string): value is MarketingLocale {
   return (marketingLocales as readonly string[]).includes(value);
 }
+
+/** Visible label in the language `<select>` (English name + native script when they differ). */
+export function marketingLocaleOptionLabel(locale: MarketingLocale): string {
+  const { name, nativeName } = marketingLocaleLabels[locale];
+  if (name === nativeName) return name;
+  return `${name} — ${nativeName}`;
+}
+
+/** Single source for language switcher options — keep in sync with `marketingLocales`. */
+export const marketingLocaleOptions: ReadonlyArray<{
+  value: MarketingLocale;
+  label: string;
+  dir: "ltr" | "rtl";
+}> = marketingLocales.map((value) => ({
+  value,
+  label: marketingLocaleOptionLabel(value),
+  dir: marketingLocaleLabels[value].dir,
+}));

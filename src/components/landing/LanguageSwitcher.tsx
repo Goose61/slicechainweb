@@ -3,8 +3,7 @@
 import { useId } from "react";
 import { usePathname } from "next/navigation";
 import {
-  marketingLocaleLabels,
-  marketingLocales,
+  marketingLocaleOptions,
   type MarketingLocale,
 } from "@/i18n/marketing-locales";
 import { setStoredMarketingLocale } from "@/i18n/locale-preference";
@@ -51,9 +50,9 @@ export function LanguageSwitcher({
           window.location.href = href;
         }}
       >
-        {marketingLocales.map((loc) => (
-          <option key={loc} value={loc}>
-            {marketingLocaleLabels[loc].nativeName}
+        {marketingLocaleOptions.map(({ value, label }) => (
+          <option key={value} value={value}>
+            {label}
           </option>
         ))}
       </select>

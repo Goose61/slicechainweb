@@ -621,7 +621,7 @@ body.landing-active{background:var(--bg)!important;color:var(--bone)!important;}
   font:inherit;
   cursor:pointer;
   min-height:36px;
-  max-width:11rem;
+  max-width:min(100%,14.5rem);
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%2394a3b8' d='M1 1.5 6 6.5 11 1.5'/%3E%3C/svg%3E");
   background-repeat:no-repeat;
   background-position:right 10px center;
@@ -643,7 +643,8 @@ body.landing-active{background:var(--bg)!important;color:var(--bone)!important;}
   background-color:rgba(255,255,255,.16);
   color:#fff;
   border-color:rgba(255,255,255,.4);
-  min-width:7.5rem;
+  min-width:9rem;
+  max-width:min(100%,15rem);
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23ffffff' d='M1 1.5 6 6.5 11 1.5'/%3E%3C/svg%3E");
 }
 .landing-page .lang-switcher--drawer{

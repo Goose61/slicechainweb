@@ -46,7 +46,7 @@ html{scroll-padding-top:var(--landing-header-h,118px)}
 .landing-page .lang-switcher{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:rgba(255,255,255,.95)}
 .landing-page .lang-switcher-prompt{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;font-weight:600;line-height:1.2}
 .landing-page .lang-switcher-select{
-  appearance:none;min-height:34px;min-width:7.5rem;max-width:11rem;padding:6px 28px 6px 10px;
+  appearance:none;min-height:34px;min-width:9rem;max-width:min(100%,15rem);padding:6px 28px 6px 10px;
   border-radius:8px;cursor:pointer;font:inherit;
   background:rgba(255,255,255,.16) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%23ffffff' d='M1 1.5 6 6.5 11 1.5'/%3E%3C/svg%3E") no-repeat right 10px center;
   color:#fff;border:1px solid rgba(255,255,255,.4);

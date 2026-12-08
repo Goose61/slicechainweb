@@ -116,4 +116,29 @@ function patchLegacyTravelRuleCheckoutRedirect() {
 
 patchLegacyTravelRuleCheckoutRedirect();
 
+function verifyMarketingLanguageOptions() {
+  const localesPath = path.resolve("src/i18n/marketing-locales.ts");
+  const src = fs.readFileSync(localesPath, "utf8");
+  const block = src.match(/export const marketingLocales = \[([\s\S]*?)\] as const/);
+  if (!block) {
+    console.warn("post-export: could not parse marketingLocales — skip locale check");
+    return;
+  }
+  const expected = [...block[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+  const html = fs.readFileSync(indexHtml, "utf8");
+  const missing = expected.filter((loc) => !html.includes(`value="${loc}"`));
+  if (missing.length) {
+    console.error(
+      "post-export: index.html language switcher missing locales:",
+      missing.join(", "),
+    );
+    process.exit(1);
+  }
+  console.log(`post-export: language switcher lists ${expected.length} locales`);
+}
+
+if (fs.existsSync(indexHtml)) {
+  verifyMarketingLanguageOptions();
+}
+
 console.log("post-export: cache headers and static export artifacts verified");
