@@ -9,8 +9,10 @@
   --bone-soft:#93A0C2;
   --line:rgba(255,255,255,.1);
   --line-strong:rgba(255,255,255,.18);
-  --surface:rgba(255,255,255,.04);
-  --bg:var(--navy);
+  --surface:rgba(255,255,255,.06);
+  --bg:#0B1B3A;
+  --bg-2:#0a1632;
+  --bg-3:#07122A;
 }
 .landing-page a{color:inherit}
 .landing-page a:not(.btn):hover{color:var(--sky)}
@@ -343,6 +345,62 @@
 }
 .landing-page .fm-roi-title{color:#E6EBF7!important}
 .landing-page .fm-calc-disclaimer{color:#93A0C2!important}
+.landing-page .fm-calc-title{color:#fff!important}
+.landing-page .fm-volume-value{color:#fff!important}
+.landing-page .fm-fee-row{border-bottom-color:rgba(255,255,255,.1)!important}
+.landing-page .fm-fee-row span{color:#93A0C2!important}
+
+/* Founding signup + demo modals (avoid light --bg / light text on white) */
+.landing-page .fm-modal-overlay{background:rgba(4,10,24,.82)!important}
+.landing-page .fm-modal{
+  background:linear-gradient(180deg,rgba(11,27,58,.98),rgba(7,18,42,.99))!important;
+  color:#E6EBF7!important;
+  border-color:rgba(255,255,255,.14)!important;
+  box-shadow:0 32px 80px rgba(0,0,0,.65)!important;
+}
+.landing-page .fm-modal-head h2,
+.landing-page .fm-modal-success h2,
+.landing-page .fm-modal-head .display{color:#fff!important}
+.landing-page .fm-modal-head p,
+.landing-page .fm-modal-benefits li,
+.landing-page .fm-modal-success p{color:#B9C3DD!important}
+.landing-page .fm-modal-benefits{
+  background:rgba(47,91,255,.12)!important;
+  border-color:rgba(143,174,255,.22)!important;
+}
+.landing-page .fm-modal-form label span{color:#93A0C2!important}
+.landing-page .fm-modal-form input,
+.landing-page .fm-modal-form select,
+.landing-page .fm-modal-form textarea{
+  background:rgba(7,18,42,.9)!important;
+  border-color:rgba(255,255,255,.2)!important;
+  color:#E6EBF7!important;
+}
+.landing-page .fm-modal-form input::placeholder{color:#93A0C2!important}
+.landing-page .fm-modal-form select{color-scheme:dark}
+.landing-page .fm-modal-form select option{
+  background:#0B1B3A!important;
+  color:#E6EBF7!important;
+}
+.landing-page .fm-modal-form label.fm-terms span,
+.landing-page .fm-terms-label,
+.landing-page .terms-consent-label{color:#B9C3DD!important}
+.landing-page .fm-modal-close{
+  border-color:rgba(255,255,255,.22)!important;
+  color:#B9C3DD!important;
+}
+.landing-page .fm-modal-close:hover{color:#fff!important;border-color:rgba(255,255,255,.4)!important}
+
+.landing-page .team,
+.landing-page .cross-chain,
+.landing-page .team-grid .team-card{
+  background:transparent!important;
+  border-color:rgba(255,255,255,.08)!important;
+}
+.landing-page .chain-logo-item{
+  background:rgba(255,255,255,.05)!important;
+  border-color:rgba(255,255,255,.1)!important;
+}
 
 .landing-page .oath h2{font:400 clamp(38px,4.4vw,58px)/1.04 var(--serif);letter-spacing:-.01em;text-wrap:balance;color:#fff}
 .landing-page .oath h3{color:#fff}
