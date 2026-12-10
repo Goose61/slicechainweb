@@ -102,7 +102,7 @@ export function ComplianceTab() {
     <div className="space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle>Travel Rule — South Africa (ZA)</CardTitle>
+          <CardTitle>Travel Rule: South Africa (ZA)</CardTitle>
           <CardDescription>
             Enable FIC Directive 9 capture for merchants with country ZA. Disabled by default until legal sign-off.
             {merchantCount != null && ` · ${merchantCount} active ZA merchants (by address).`}
@@ -172,9 +172,9 @@ export function ComplianceTab() {
                   <TableRow key={t._id}>
                     <TableCell>{t.status}</TableCell>
                     <TableCell>{t.countryCode}</TableCell>
-                    <TableCell>{t.amountUsd != null ? t.amountUsd.toFixed(2) : "—"}</TableCell>
+                    <TableCell>{t.amountUsd != null ? t.amountUsd.toFixed(2) : "N/A"}</TableCell>
                     <TableCell className="font-mono text-xs max-w-[120px] truncate">
-                      {t.uniqueTransactionReference || "—"}
+                      {t.uniqueTransactionReference || "N/A"}
                     </TableCell>
                     <TableCell className="text-xs">{new Date(t.createdAt).toLocaleString()}</TableCell>
                   </TableRow>

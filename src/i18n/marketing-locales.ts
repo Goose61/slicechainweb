@@ -52,10 +52,10 @@ export function isMarketingLocale(value: string): value is MarketingLocale {
 export function marketingLocaleOptionLabel(locale: MarketingLocale): string {
   const { name, nativeName } = marketingLocaleLabels[locale];
   if (name === nativeName) return name;
-  return `${name} — ${nativeName}`;
+  return `${name} (${nativeName})`;
 }
 
-/** Single source for language switcher options — keep in sync with `marketingLocales`. */
+/** Single source for language switcher options; keep in sync with `marketingLocales`. */
 export const marketingLocaleOptions: ReadonlyArray<{
   value: MarketingLocale;
   label: string;

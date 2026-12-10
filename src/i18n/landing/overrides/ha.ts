@@ -3,7 +3,7 @@ import type { LandingStringsOverride } from "../types";
 /** Hausa marketing copy (Latin / Boko script). */
 export const overridesHa: LandingStringsOverride = {
   stickyAnnouncement: {
-    full: "Shirin Founding Merchant — ƙungiyoyi 500 na farko kawai · ragi 50% har abada",
+    full: "Shirin Founding Merchant: ƙungiyoyi 500 na farko kawai · ragi 50% har abada",
     short: "Founding Merchant · 500 na farko",
     cta: "Samu fa'idoji",
     ctaAriaLabel: "Samu fa'idodin Founding Merchant",
@@ -14,14 +14,14 @@ export const overridesHa: LandingStringsOverride = {
   landingMeta: {
     title: "SlicePay | Mai bayar da biyan kuɗi na crypto a duniya",
     description:
-      "SlicePay mai bayar da kuma sarrafa biyan kuɗin crypto a duniya. QR a shagon, POS, da widget na gidan yanar — farashi bayyane da cika USDC.",
+      "SlicePay mai bayar da kuma sarrafa biyan kuɗin crypto a duniya. QR a shagon, POS, da widget na gidan yanar: farashi bayyane da cika USDC.",
   },
   heroLead:
-    "Slice Chain tana gudanar da SlicePay — tsarin biyan kuɗi na crypto ga 'yan kasuwa a duniya: QR a shago, POS, da gateway na kan layi tare da cika USDC, hanyoyi da yawa, da farashi bayyane na 1.9%.",
+    "Slice Chain tana gudanar da SlicePay: tsarin biyan kuɗi na crypto ga 'yan kasuwa a duniya: QR a shago, POS, da gateway na kan layi tare da cika USDC, hanyoyi da yawa, da farashi bayyane na 1.9%.",
   heroOnlineGateway: {
     eyebrow: "Sabo · Biyan kan layi",
     title: "Gateway na kasuwancin crypto",
-    body: "Ƙara biyan kuɗi a kowane gidan yanar — faɗaɗa, rage farashi, kaɗa crypto ba tare da lambar blockchain ba.",
+    body: "Ƙara biyan kuɗi a kowane gidan yanar: faɗaɗa, rage farashi, kaɗa crypto ba tare da lambar blockchain ba.",
     cta: "Widget na gidan yanar",
   },
   heroUi: {
@@ -37,7 +37,7 @@ export const overridesHa: LandingStringsOverride = {
     eyebrow: "Rijistar Founding Merchant a buɗe",
     titleHtml: 'Karɓi crypto.<br>Rike ƙarin <span class="it">kuɗi shiga</span>.',
     subhead:
-      "Mai bayar da biyan kuɗi na crypto — QR a shago, POS, da cika USDC tare da farashi bayyane na 1.9%.",
+      "Mai bayar da biyan kuɗi na crypto: QR a shago, POS, da cika USDC tare da farashi bayyane na 1.9%.",
     cta: "Zama Founding Merchant",
     demoCta: "Dubi demo na daƙiƙa 60",
     useSlicePayCta: "Yi amfani da SlicePay yanzu",

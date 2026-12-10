@@ -6,7 +6,7 @@ import Link from "next/link";
 import { getApiBase } from "@/lib/api";
 
 /**
- * Fallback deep link for wallet_gate mode — creates or resumes a checkout session.
+ * Fallback deep link for wallet_gate mode: creates or resumes a checkout session.
  */
 function TravelRuleVerifyInner() {
   const searchParams = useSearchParams();

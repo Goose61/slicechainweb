@@ -85,7 +85,7 @@ export default function EmployeeSignupPage() {
       return;
     }
     if (evmRequired && !EVM_RE.test(form.evmAddress.trim())) {
-      toast.error("Your employer uses Avalanche settlements — enter a valid 0x commission wallet.");
+      toast.error("Your employer uses Avalanche settlements. Enter a valid 0x commission wallet.");
       return;
     }
     if (form.evmAddress.trim() && !EVM_RE.test(form.evmAddress.trim())) {
@@ -180,7 +180,7 @@ export default function EmployeeSignupPage() {
           </Label>
           <Input
             id="evmAddress"
-            placeholder="0x… — Avalanche USDC POS"
+            placeholder="0x… Avalanche USDC POS"
             value={form.evmAddress}
             onChange={(e) => update("evmAddress", e.target.value)}
             className="bg-white/10 border-white/20 text-white placeholder:text-slate-400 font-mono text-sm"
@@ -188,7 +188,7 @@ export default function EmployeeSignupPage() {
             spellCheck={false}
           />
           {evmRequired ? (
-            <p className="text-xs text-orange-200">Required — your store settles Avalanche USDC to employees on-chain.</p>
+            <p className="text-xs text-orange-200">Required. Your store settles Avalanche USDC to employees on-chain.</p>
           ) : (
             <p className="text-xs text-slate-400">Add now if you have MetaMask, or you can add it later from your dashboard.</p>
           )}

@@ -3,37 +3,37 @@ import type { LandingStringsOverride } from "../types";
 /** Simplified Chinese (Mandarin) marketing copy. */
 export const overridesZhCn: LandingStringsOverride = {
   f6sAward: {
-    alt: "F6S 金融科技排名第 29 — SliceChain Holdings 在 200 万家初创公司中上榜",
+    alt: "F6S 金融科技排名第 29，SliceChain Holdings 在 200 万家初创公司中上榜",
   },
   stickyAnnouncement: {
-    full: "创始商户计划 — 仅限前 500 家企业 · 平台费用终身 5 折",
+    full: "创始商户计划，仅限前 500 家企业 · 平台费用终身 5 折",
     short: "创始商户计划 · 前 500 名",
     cta: "领取创始权益",
     ctaAriaLabel: "领取创始商户权益",
   },
   navPositioningLine:
-    "SlicePay™ by SliceChain Holdings — 为可编程商业打造商户运营层",
+    "SlicePay™ by SliceChain Holdings，为可编程商业打造商户运营层",
   navCaseStudiesCta: "案例研究",
   navRegisterCta: "立即注册",
   navDemoCta: "试用演示",
   landingMeta: {
     title: "SlicePay | 全球加密货币支付服务商与处理商",
     description:
-      "SlicePay 是全球加密货币支付服务商与处理商。店内二维码收银、实体 POS 对接与网站支付组件 — 透明定价、USDC 结算。",
+      "SlicePay 是全球加密货币支付服务商与处理商。店内二维码收银、实体 POS 对接与网站支付组件，透明定价、USDC 结算。",
   },
   heroLead:
-    "Slice Chain 旗下 SlicePay（Slice Pay）为全球商户提供加密货币支付服务与处理能力。我们支持店内二维码收银、实体 POS 对接以及在线结账网关 — USDC 结算、多链支持与透明 1.9% 费率。无论您经营餐厅、零售、电商或现场服务，SlicePay 助您在一个平台上接受加密支付、公平支付员工薪酬并留住更多利润。",
+    "Slice Chain 旗下 SlicePay（Slice Pay）为全球商户提供加密货币支付服务与处理能力。我们支持店内二维码收银、实体 POS 对接以及在线结账网关，USDC 结算、多链支持与透明 1.9% 费率。无论您经营餐厅、零售、电商或现场服务，SlicePay 助您在一个平台上接受加密支付、公平支付员工薪酬并留住更多利润。",
   heroOnlineGateway: {
     eyebrow: "新功能 · 在线结账",
     title: "加密货币电商网关",
-    body: "为任何网站添加托管结账 — 全球扩展、降低费用，无需区块链代码即可接受加密支付。",
+    body: "为任何网站添加托管结账，全球扩展、降低费用，无需区块链代码即可接受加密支付。",
     cta: "网站支付组件",
   },
   crossChain: {
     subtitle: "跨链",
     title: "跨链合规",
     tagline: "无缝 · 安全 · 合规 · 无处不在",
-    imageAlt: "SlicePay 多链加密支付示意图 — 支持二维码收银与 USDC 商户支付",
+    imageAlt: "SlicePay 多链加密支付示意图，支持二维码收银与 USDC 商户支付",
     stablecoins: "所有合规链均支持 USDC 与 USDT",
     footer: "一套合规层覆盖多链支付。多链并行，无限可能。",
   },
@@ -41,7 +41,7 @@ export const overridesZhCn: LandingStringsOverride = {
     eyebrow: "创始商户报名进行中",
     titleHtml: '接受加密货币<br>留住更多<span class="it">收入</span>。',
     subhead:
-      "全球加密货币支付服务商与处理商 — 店内二维码收银、POS 对接与稳定币结算，透明 1.9% 定价。",
+      "全球加密货币支付服务商与处理商，店内二维码收银、POS 对接与稳定币结算，透明 1.9% 定价。",
     copy: "面向全球商户：餐厅、零售、网店与服务企业，在不必颠覆现有运营的前提下，更快收款、更低费用、原生加密结账。",
     maxSpots: 500,
     benefits: [
@@ -110,14 +110,14 @@ export const overridesZhCn: LandingStringsOverride = {
     {
       subtitle: "全球支付处理",
       titleHtml: '用 <span class="it">USDC</span><br>接受<span class="it">加密货币</span>支付',
-      text: "线上线下加密支付处理 — 二维码结账与托管网关，顾客可用任意支持钱包支付。",
+      text: "线上线下加密支付处理，二维码结账与托管网关，顾客可用任意支持钱包支付。",
       cta: { label: "打开门户" },
       bgAlt: "餐厅通过 SlicePay 二维码接受加密支付",
     },
     {
       subtitle: "线下与线上",
       titleHtml: 'USDC 结算<br>助力<span class="it">商户</span>',
-      text: "总计 1.9% 费用，USDC/USDT 自动到账 — 二维码、POS 与网站结账同一处理商。",
+      text: "总计 1.9% 费用，USDC/USDT 自动到账，二维码、POS 与网站结账同一处理商。",
       cta: { label: "打开门户" },
       bgAlt: "小商家通过 SlicePay 收取 USDC",
     },
@@ -191,7 +191,7 @@ export const overridesZhCn: LandingStringsOverride = {
     blocks: [
       {
         title: "我们的使命",
-        body: "为全球商户提供实用的加密支付处理 — 线下、移动与线上 — 内置忠诚度，并从每笔销售中公平支付员工。",
+        body: "为全球商户提供实用的加密支付处理，线下、移动与线上，内置忠诚度，并从每笔销售中公平支付员工。",
       },
       {
         title: "我们的愿景",
@@ -313,7 +313,7 @@ export const overridesZhCn: LandingStringsOverride = {
   payWidgetSection: {
     subtitle: "网站支付组件",
     titleHtml: '为<span class="it">任意网站</span>添加加密结账',
-    lede: "SlicePay 托管支付网关让电商、SaaS 账单与自定义结账流程通过一行脚本或服务端发票接受 USDC 与多链加密 — 无需 iframe、钱包 SDK 或站点区块链代码。",
+    lede: "SlicePay 托管支付网关让电商、SaaS 账单与自定义结账流程通过一行脚本或服务端发票接受 USDC 与多链加密，无需 iframe、钱包 SDK 或站点区块链代码。",
     cta: { label: "集成指南" },
     features: [
       { n: "01", t: "一行嵌入", d: "添加 embed.js 与商户 ID、金额、订单号等。弹窗或同页打开托管结账。", tag: "已上线" },

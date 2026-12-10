@@ -272,7 +272,7 @@ export default function EmployeeDashboard() {
               </p>
             </div>
             <div className="space-y-2">
-              <p className="text-xs uppercase tracking-wide text-foreground/70">Ethereum (0x) — Avalanche</p>
+              <p className="text-xs uppercase tracking-wide text-foreground/70">Ethereum (0x) on Avalanche</p>
               <Input
                 value={evmDraft}
                 onChange={(e) => setEvmDraft(e.target.value)}

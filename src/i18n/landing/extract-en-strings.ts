@@ -33,7 +33,7 @@ import {
 import { payWidgetSection } from "@/content/pay-widget-content";
 import type { LandingStrings } from "./types";
 
-/** Default (English) marketing copy — sourced from legacy content modules. */
+/** Default (English) marketing copy sourced from legacy content modules. */
 export const defaultLandingStrings: LandingStrings = {
   f6sAward: { alt: f6sAward.alt },
   stickyAnnouncement,

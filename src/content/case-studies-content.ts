@@ -24,7 +24,7 @@ export const caseStudiesIndex = {
   titleLines: ["Case", "Studies"],
   subtitle: "Evidence-led research on programmable commerce and greener checkout.",
   intro:
-    "Explore SliceChain's founder briefs and initiative reports — complimentary PDFs on merchant infrastructure, stablecoin settlement, and the environmental footprint of payments.",
+    "Explore SliceChain's founder briefs and initiative reports: complimentary PDFs on merchant infrastructure, stablecoin settlement, and the environmental footprint of payments.",
 };
 
 export const caseStudies: CaseStudyEntry[] = [
@@ -53,7 +53,7 @@ export const caseStudies: CaseStudyEntry[] = [
     title: "The Greener Checkout",
     subtitle: "The Hidden Receipt",
     excerpt:
-      "Every payment leaves a financial receipt — and an environmental one. How programmable rails make the hidden footprint of commerce visible and improvable.",
+      "Every payment leaves a financial receipt and an environmental one. How programmable rails make the hidden footprint of commerce visible and improvable.",
     theme: "green",
     highlights: [
       "TradFi lifecycle carbon vs digital rails",

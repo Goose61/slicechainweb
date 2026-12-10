@@ -191,7 +191,7 @@ export default function TravelRuleCheckoutClient({ sessionId }: { sessionId: str
             <CardTitle>Pay {session.business.name}</CardTitle>
             <CardDescription>
               {session.countryCode === "ZA"
-                ? "South Africa Travel Rule — verify once, then pay in your wallet."
+                ? "South Africa Travel Rule: verify once, then pay in your wallet."
                 : "Complete verification before payment."}
               {session.amountUsd != null && ` · $${session.amountUsd.toFixed(2)} USD`}
             </CardDescription>
@@ -278,7 +278,7 @@ export default function TravelRuleCheckoutClient({ sessionId }: { sessionId: str
                     )}
                     {multichainPay.scanHint && <p className="text-xs text-slate-400">{multichainPay.scanHint}</p>}
                     <p className="text-xs text-slate-400">
-                      The merchant screen will also switch to the payment QR — you can pay from either device.
+                      The merchant screen will also switch to the payment QR. You can pay from either device.
                     </p>
                   </>
                 ) : (

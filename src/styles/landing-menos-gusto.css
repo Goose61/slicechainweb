@@ -549,7 +549,7 @@ body.landing-active::after,
 .fm-hero::after{display:none}
 .fm-hero-inner{position:relative;z-index:3}
 
-/* F6S award badge — below hero */
+/* F6S award badge below hero */
 .fm-f6s-badge{
   position:relative;
   padding:28px var(--pad) 36px;
@@ -909,7 +909,7 @@ body.landing-active::after,
 @media(max-width:640px){
   .oath-rules{grid-template-columns:1fr}
   .foot-grid{grid-template-columns:1fr;gap:28px}
-  .fm-hero{padding:calc(var(--landing-header-h,112px) + 8px) var(--pad) 32px;min-height:auto}
+  .fm-hero{padding:var(--landing-header-h,96px) var(--pad) 32px;min-height:auto}
   .fm-trust,.fm-form-grid{grid-template-columns:1fr}
   .fm-actions{flex-direction:column;width:100%}
   .fm-actions .btn,.fm-calc-cta{width:100%;justify-content:center}

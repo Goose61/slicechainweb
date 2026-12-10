@@ -2,7 +2,7 @@ import type { LandingStringsOverride } from "../types";
 
 export const overridesJa: LandingStringsOverride = {
   stickyAnnouncement: {
-    full: "ファウンディング・マーチャント — 先着500社 · 手数料永続50%オフ",
+    full: "ファウンディング・マーチャント，先着500社 · 手数料永続50%オフ",
     short: "ファウンディング · 500社限定",
     cta: "特典を受け取る",
     ctaAriaLabel: "ファウンディング・マーチャント特典",
@@ -13,7 +13,7 @@ export const overridesJa: LandingStringsOverride = {
   landingMeta: {
     title: "SlicePay | グローバル暗号決済プロバイダー＆プロセッサー",
     description:
-      "SlicePayはグローバルな暗号決済プロバイダーです。店舗QR、POS、ウェブウィジェット — 透明な料金とUSDC決済。",
+      "SlicePayはグローバルな暗号決済プロバイダーです。店舗QR、POS、ウェブウィジェット，透明な料金とUSDC決済。",
   },
   heroLead:
     "Slice Chainが提供するSlicePayは、世界中の加盟店向け暗号決済インフラです。店舗QR、POS連携、オンラインゲートウェイ、USDC決済、マルチチェーン、透明な1.9%料金を一台で。",

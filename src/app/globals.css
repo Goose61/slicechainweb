@@ -110,7 +110,7 @@
   color: #e63946;
 }
 
-/* Static stablecoin QR preview — print guide + code from dashboard dialog */
+/* Static stablecoin QR preview: print guide and code from dashboard dialog */
 @media print {
   body * {
     visibility: hidden;

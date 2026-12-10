@@ -75,7 +75,7 @@ export function StaticStablecoinQrPreview({ qr, merchantName, open, onOpenChange
             </div>
             <DialogDescription>
               {merchantName ? `${merchantName} · ` : ""}
-              Printable offline backup — customers enter the amount when they scan.
+              Printable offline backup. Customers enter the amount when they scan.
             </DialogDescription>
           </DialogHeader>
 

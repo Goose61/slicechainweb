@@ -27,7 +27,7 @@ export function WalletSetupGuide({ className = "" }: { className?: string }) {
           In MetaMask, enable <strong>Solana</strong> in the network list and copy your Solana address for Solana USDC payouts.
         </li>
         <li>
-          Or use <strong>Phantom</strong> for Solana and MetaMask for EVM — paste both addresses below.
+          Or use <strong>Phantom</strong> for Solana and MetaMask for EVM, then paste both addresses below.
         </li>
       </ol>
       <p className="mt-2 text-xs text-blue-800/80">

@@ -35,7 +35,7 @@ function marketingOptInVariant(value: boolean | null | undefined): "default" | "
 }
 
 function formatProfileTypes(types: string[] | undefined) {
-  if (!types?.length) return "—";
+  if (!types?.length) return "N/A";
   return types.map((type) => type.replace(/_/g, " ")).join(", ");
 }
 
@@ -90,25 +90,25 @@ export function EmailContactsTab({ token }: EmailContactsTabProps) {
         <Card>
           <CardHeader className="pb-2">
             <CardDescription>Total captured emails</CardDescription>
-            <CardTitle className="text-2xl">{stats?.totalSubscribers ?? "—"}</CardTitle>
+            <CardTitle className="text-2xl">{stats?.totalSubscribers ?? "N/A"}</CardTitle>
           </CardHeader>
         </Card>
         <Card>
           <CardHeader className="pb-2">
             <CardDescription>Subscribed to updates</CardDescription>
-            <CardTitle className="text-2xl text-emerald-600">{stats?.marketingOptInCount ?? "—"}</CardTitle>
+            <CardTitle className="text-2xl text-emerald-600">{stats?.marketingOptInCount ?? "N/A"}</CardTitle>
           </CardHeader>
         </Card>
         <Card>
           <CardHeader className="pb-2">
             <CardDescription>Declined updates</CardDescription>
-            <CardTitle className="text-2xl text-destructive">{stats?.marketingOptOutCount ?? "—"}</CardTitle>
+            <CardTitle className="text-2xl text-destructive">{stats?.marketingOptOutCount ?? "N/A"}</CardTitle>
           </CardHeader>
         </Card>
         <Card>
           <CardHeader className="pb-2">
             <CardDescription>Consent not specified</CardDescription>
-            <CardTitle className="text-2xl">{stats?.marketingUnknownCount ?? "—"}</CardTitle>
+            <CardTitle className="text-2xl">{stats?.marketingUnknownCount ?? "N/A"}</CardTitle>
           </CardHeader>
         </Card>
       </div>
@@ -187,8 +187,8 @@ export function EmailContactsTab({ token }: EmailContactsTabProps) {
                   {contacts.map((contact) => (
                     <TableRow key={contact._id}>
                       <TableCell className="font-medium">{contact.email}</TableCell>
-                      <TableCell>{contact.firstName || contact.profiles?.[0]?.displayName || "—"}</TableCell>
-                      <TableCell className="max-w-[180px] truncate">{contact.source || "—"}</TableCell>
+                      <TableCell>{contact.firstName || contact.profiles?.[0]?.displayName || "N/A"}</TableCell>
+                      <TableCell className="max-w-[180px] truncate">{contact.source || "N/A"}</TableCell>
                       <TableCell>{formatProfileTypes(contact.profileTypes)}</TableCell>
                       <TableCell>
                         <Badge variant={marketingOptInVariant(contact.marketingOptIn)}>
@@ -257,15 +257,15 @@ export function EmailContactsTab({ token }: EmailContactsTabProps) {
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <p className="text-muted-foreground">Name</p>
-                  <p>{selectedContact.firstName || selectedContact.profiles?.[0]?.displayName || "—"}</p>
+                  <p>{selectedContact.firstName || selectedContact.profiles?.[0]?.displayName || "N/A"}</p>
                 </div>
                 <div>
                   <p className="text-muted-foreground">Audience</p>
-                  <p>{selectedContact.audience || "—"}</p>
+                  <p>{selectedContact.audience || "N/A"}</p>
                 </div>
                 <div>
                   <p className="text-muted-foreground">Source</p>
-                  <p>{selectedContact.source || "—"}</p>
+                  <p>{selectedContact.source || "N/A"}</p>
                 </div>
                 <div>
                   <p className="text-muted-foreground">Updates consent</p>
@@ -290,7 +290,7 @@ export function EmailContactsTab({ token }: EmailContactsTabProps) {
                     {selectedContact.profiles.map((profile, index) => (
                       <li key={`${profile.profileType}-${index}`} className="rounded-md border p-2">
                         <p className="font-medium capitalize">{profile.profileType.replace(/_/g, " ")}</p>
-                        <p>{profile.displayName || profile.businessName || "—"}</p>
+                        <p>{profile.displayName || profile.businessName || "N/A"}</p>
                       </li>
                     ))}
                   </ul>

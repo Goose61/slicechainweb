@@ -21,7 +21,7 @@ export const beyondContent = {
   thesis:
     "Stablecoins solved digital value transfer. The merchant operating layer remains fragmented.",
   description:
-    "Discover why the next payment-infrastructure opportunity may not be another wallet, token or gateway—but the operating layer connecting checkout, stablecoin settlement, e-commerce, rewards and merchant intelligence.",
+    "Discover why the next payment-infrastructure opportunity may not be another wallet, token or gateway, but the operating layer connecting checkout, stablecoin settlement, e-commerce, rewards and merchant intelligence.",
   briefInsideTitle: "Inside the Founder's Brief",
   briefItems: [
     "The global digital-commerce and stablecoin market architecture",
@@ -40,7 +40,7 @@ export const beyondContent = {
   updatesOptIn:
     "Also send me occasional SliceChain research and product updates.",
   successMessage:
-    "Thank you. Check your inbox — we sent you a link to download the Founder's Brief.",
+    "Thank you. Check your inbox for a link to download the Founder's Brief.",
   valueStrip: [
     { label: "Global architecture", detail: "Commerce + settlement" },
     { label: "SlicePay thesis", detail: "Merchant operating layer" },
@@ -56,7 +56,7 @@ export const landingBeyondPromo = {
   eyebrow: "Founder's Brief",
   title: "Beyond the Swipe",
   body:
-    "Read the Special Founder's Edition research brief on merchant infrastructure for programmable commerce — stablecoin settlement, the operating layer, and where SlicePay fits in the stack.",
+    "Read the Special Founder's Edition research brief on merchant infrastructure for programmable commerce: stablecoin settlement, the operating layer, and where SlicePay fits in the stack.",
   ctaPage: "Explore the brief",
   ctaForm: "Email me the PDF",
 };

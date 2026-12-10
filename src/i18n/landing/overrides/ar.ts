@@ -2,7 +2,7 @@ import type { LandingStringsOverride } from "../types";
 
 export const overridesAr: LandingStringsOverride = {
   stickyAnnouncement: {
-    full: "برنامج Founding Merchant — أول 500 شركة · خصم 50% مدى الحياة",
+    full: "برنامج Founding Merchant: أول 500 شركة · خصم 50% مدى الحياة",
     short: "Founding Merchant · أول 500",
     cta: "احصل على المزايا",
     ctaAriaLabel: "مزايا Founding Merchant",
@@ -13,10 +13,10 @@ export const overridesAr: LandingStringsOverride = {
   landingMeta: {
     title: "SlicePay | مزود ومعالج مدفوعات العملات الرقمية عالمياً",
     description:
-      "SlicePay مزود ومعالج مدفوعات كريبتو. QR في المتجر وPOS وأداة دفع للمواقع — تسعير شفاف وتسوية USDC.",
+      "SlicePay مزود ومعالج مدفوعات كريبتو. QR في المتجر وPOS وأداة دفع للمواقع: تسعير شفاف وتسوية USDC.",
   },
   heroLead:
-    "تدير Slice Chain منصة SlicePay — بنية مدفوعات كريبتو عالمية للتجار: QR في المتجر وPOS وبوابة إلكترونية مع تسوية USDC وشبكات متعددة ورسوم شفافة 1.9%.",
+    "تدير Slice Chain منصة SlicePay: بنية مدفوعات كريبتو عالمية للتجار: QR في المتجر وPOS وبوابة إلكترونية مع تسوية USDC وشبكات متعددة ورسوم شفافة 1.9%.",
   heroUi: {
     eyebrow: "مدفوعات QR · متوافق عبر الشبكات",
     alwaysOn: "٢٤/٧ · دائماً",

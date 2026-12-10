@@ -84,7 +84,7 @@ export function StaticStablecoinQrList({ token, businessName, businessWallet }: 
               <div>
                 <CardTitle className="text-base">Static Stablecoin QR Codes</CardTitle>
                 <CardDescription>
-                  Offline backup — print and keep at the counter. Stablecoins only; payments route through SlicePay checkout.
+                  Offline backup: print and keep at the counter. Stablecoins only; payments route through SlicePay checkout.
                 </CardDescription>
               </div>
             </div>

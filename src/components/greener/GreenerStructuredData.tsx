@@ -2,7 +2,7 @@ const greenerStructuredData = {
   "@context": "https://schema.org",
   "@type": "TechArticle",
   "@id": "https://slicechain.io/greener/#article",
-  headline: "The Greener Checkout — Green Initiative Case Study",
+  headline: "The Greener Checkout: Green Initiative Case Study",
   alternativeHeadline: "The Hidden Receipt",
   description:
     "Every payment leaves a financial receipt and an environmental one. This case study examines stablecoin settlement efficiency and payment environmental footprint accountability.",

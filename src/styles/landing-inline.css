@@ -82,9 +82,7 @@ body.landing-active{background:var(--navy)!important;color:#D5DCEE!important;}
 @media (max-width:640px){
   .nav-demo-btn{display:none}
   .nav-register-btn{padding:8px 12px;font-size:10px}
-  .fm-announce{flex-wrap:wrap;align-items:flex-start;row-gap:8px}
-  .fm-announce-end{width:100%;justify-content:space-between;gap:8px}
-  .fm-announce-cta{padding:7px 11px;font-size:9px}
+  .fm-announce-end{width:auto}
   .brand-wordmark{font-size:15px}
 }
 @media (max-width:400px){

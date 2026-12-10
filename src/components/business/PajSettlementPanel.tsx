@@ -276,7 +276,7 @@ export function PajSettlementPanel({
       setOtp("");
       setPendingSession(true);   // optimistic: keep on bank step while profile refreshes
       goToStep("bank");
-      toast.success("PAJ account connected — now set up your bank account");
+      toast.success("PAJ account connected. Set up your bank account next.");
       onProfileRefresh?.();      // triggers parent to reload profile (will set hasSession)
     } catch (e) {
       toast.error(e instanceof Error ? e.message : "Verification failed");
@@ -308,7 +308,7 @@ export function PajSettlementPanel({
       await pajApi.saveBank(token, bankId, accountNumber, resolvedName);
       // updateFiatSettlement sets preference='ngn' (backend bank/save also does this, belt-and-suspenders)
       await businessApi.updateFiatSettlement(token, "ngn");
-      toast.success("Bank saved — you can now create off-ramp orders");
+      toast.success("Bank saved. You can now create off-ramp orders.");
       onProfileRefresh?.();
       goToStep("offramp");
     } catch (e) {
@@ -326,7 +326,7 @@ export function PajSettlementPanel({
     try {
       const r = await pajApi.createOfframp(token, { amountUsd: usd });
       setOfframpResult(r);
-      toast.success("Off-ramp order created — send USDC to the deposit address");
+      toast.success("Off-ramp order created. Send USDC to the deposit address.");
       // Refresh history after creating order
       try {
         const hist = await pajApi.getOfframpHistory(token);
@@ -402,7 +402,7 @@ export function PajSettlementPanel({
             <CardDescription>
               {hasSession
                 ? `Connected as ${paj?.verifiedRecipient}`
-                : "Enter your PAJ email — we'll send a verification code"}
+                : "Enter your PAJ email and we will send a verification code"}
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
@@ -540,7 +540,7 @@ export function PajSettlementPanel({
 
             {hasBank && (
               <Button variant="ghost" size="sm" onClick={() => goToStep("offramp")}>
-                Skip — use saved bank
+                Skip and use saved bank
               </Button>
             )}
           </CardContent>
@@ -665,9 +665,9 @@ export function PajSettlementPanel({
                     <TableCell className="text-xs">
                       {new Date(o.createdAt).toLocaleDateString()}
                     </TableCell>
-                    <TableCell>${o.amountUsd?.toFixed(2) ?? "—"}</TableCell>
+                    <TableCell>${o.amountUsd?.toFixed(2) ?? "N/A"}</TableCell>
                     <TableCell>
-                      {o.fiatAmount ? `₦${Number(o.fiatAmount).toLocaleString()}` : "—"}
+                      {o.fiatAmount ? `₦${Number(o.fiatAmount).toLocaleString()}` : "N/A"}
                     </TableCell>
                     <TableCell>
                       <span className={`text-xs px-2 py-0.5 rounded-full font-medium ${

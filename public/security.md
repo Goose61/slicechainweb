@@ -59,13 +59,13 @@ These controls were present before November 2026 and were confirmed again in sou
 
 ## Residual risks and merchant responsibilities
 
-1. **Medium — API key in browser embed.** If `embed.js` is configured with `data-api-key`, anyone who can view the page can copy the key. **Always create invoices on your server.**
+1. **Medium: API key in browser embed.** If `embed.js` is configured with `data-api-key`, anyone who can view the page can copy the key. **Always create invoices on your server.**
 
-2. **Low — Public read by invoice id.** Status, invoice, and receipt endpoints intentionally expose enough data for wallets and checkout without a key. Invoice ids must stay unguessable and out of public logs.
+2. **Low: Public read by invoice id.** Status, invoice, and receipt endpoints intentionally expose enough data for wallets and checkout without a key. Invoice ids must stay unguessable and out of public logs.
 
-3. **Low — Webhook replay on your side.** SlicePay sends a unique event id; your endpoint must reject reused ids after signature verification.
+3. **Low: Webhook replay on your side.** SlicePay sends a unique event id; your endpoint must reject reused ids after signature verification.
 
-4. **Operational — Third-party surfaces.** AI gateway host hardening, PAJ email authentication (SPF/DMARC), and treasury/admin process reviews are tracked operationally and are not fully covered by this application audit.
+4. **Operational: Third-party surfaces.** AI gateway host hardening, PAJ email authentication (SPF/DMARC), and treasury/admin process reviews are tracked operationally and are not fully covered by this application audit.
 
 5. **Dependency hygiene.** Next.js and other frontend dependencies were bumped where flagged; keep production images rebuilt after `npm install` on deploy hosts.
 

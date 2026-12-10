@@ -349,7 +349,28 @@
   .landing-page .sec{padding:80px max(4vw,16px)}
   .landing-page section[id]{scroll-margin-top:calc(var(--landing-header-h,108px) + 8px)}
   .gallery-head{align-items:flex-start}
-  .landing-page .gallery-cnav{margin-left:auto}
+  .landing-page .gallery-cnav{display:none}
+
+  .landing-header{width:100%;max-width:none;margin:0;padding-left:0;padding-right:0}
+  .landing-header .fm-announce.ban{
+    width:100%;margin:0;border-radius:0;box-sizing:border-box;
+    padding:10px max(14px,env(safe-area-inset-right)) 10px max(14px,env(safe-area-inset-left));
+    flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:10px;
+    text-align:left;
+  }
+  .landing-header .fm-announce-text{
+    flex:1 1 auto;min-width:0;text-align:left;
+    font-size:11px;letter-spacing:.08em;
+  }
+  .landing-header .fm-announce-end{
+    width:auto;flex-shrink:0;justify-content:flex-end;gap:0;
+  }
+  .landing-page .lang-switcher--banner{display:none!important}
+
+  .landing-page .fm-hero,
+  .landing-page .hero.dk{
+    padding-top:var(--landing-header-h,96px)!important;
+  }
 }
 
 @media(max-width:640px){
@@ -360,7 +381,7 @@
   .landing-page .section,
   .landing-page .sec{padding:64px max(4vw,16px)}
   .fm-hero,.hero.dk{
-    padding:calc(var(--landing-header-h,104px) + 2px) max(4vw,16px) 56px;
+    padding:var(--landing-header-h,96px) max(4vw,16px) 48px!important;
   }
   .fm-title,.h1{font-size:clamp(36px,10vw,52px)!important;line-height:1.02}
   .fm-subhead{font-size:17px}
@@ -388,7 +409,6 @@
   .landing-page .security-actions .btn{width:100%;justify-content:center}
 
   .gallery-head{flex-direction:column;align-items:stretch;gap:16px}
-  .landing-page .gallery-cnav{margin-left:0;justify-content:flex-end}
   .landing-page .slide .ph,
   .landing-page .gallery-slide .ph{height:clamp(260px,58vw,380px)}
   .landing-page .slide figcaption,
@@ -409,11 +429,7 @@
     display:flex;flex-direction:column;gap:12px;text-align:center;
   }
 
-  .ban,.fm-announce{font-size:13px;padding:8px 14px}
-  .fm-announce-end{width:100%;justify-content:space-between}
-  .landing-page .lang-switcher--banner .lang-switcher-select{
-    min-width:0;flex:1;max-width:none;
-  }
+  .fm-announce-cta{padding:7px 12px;font-size:10px;max-width:46vw;white-space:normal;text-align:center;line-height:1.2}
 
   .nav-compact{padding:10px max(4vw,16px)}
   .nav-register-btn{padding:8px 12px;font-size:13px}
@@ -427,9 +443,7 @@
 
 @media(max-width:400px){
   .brand-wordmark{display:none}
-  .fm-announce-cta{font-size:11px;padding:7px 10px}
-  .landing-page .lang-switcher--banner .lang-switcher-prompt{display:none}
-  .landing-page .lang-switcher--banner{gap:0}
+  .fm-announce-cta{font-size:9px;padding:6px 10px}
 }
 
 @media (prefers-reduced-motion:reduce){

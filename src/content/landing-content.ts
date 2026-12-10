@@ -16,7 +16,7 @@ export const employeeLoginPath = "/employee/login/";
 /** Static legal pages - trailing slash avoids GitHub Pages 301 redirects. */
 export const termsPath = "/terms/";
 export const privacyPath = "/privacy/";
-/** Gateway security recheck — full page plus downloadable PDF. */
+/** Gateway security recheck: full page plus downloadable PDF. */
 export const securityReportPath = "/security/";
 export const securityReportPdfPath = "/slicepay-gateway-security-recheck.pdf";
 export const securityReportMarkdownPath = "/security.md";
@@ -27,11 +27,11 @@ export const securityReportEditionLabel = "Platform audit";
 export const payWidgetGuidePath = "/website-pay-widget/";
 export const contactPath = "/contact/";
 
-/** F6S startup ranking badge — links to SliceChain Holdings profile. */
+/** F6S startup ranking badge; links to SliceChain Holdings profile. */
 export const f6sAward = {
   href: "https://www.f6s.com/slicechain-holdings-inc",
   image: `${A}/f6s-badge.png`,
-  alt: "F6S #29 Top Company in FinTech — SliceChain Holdings ranked among 2 million startups",
+  alt: "F6S #29 Top Company in FinTech. SliceChain Holdings ranked among 2 million startups",
 };
 
 export const stickyAnnouncement = {
@@ -188,7 +188,7 @@ export const securitySection = {
   lede:
     "After an independent review in November 2026, we hardened hosted checkout, the QR terminal, and merchant APIs. Invoice amounts are locked at creation, terminal sessions require merchant login, and the public demo merchant remains available for evaluation.",
   points: [
-    "Checkout uses invoice id only — shoppers cannot change the USD amount from the payment link.",
+    "Checkout uses invoice id only. Shoppers cannot change the USD amount from the payment link.",
     "Gateway invoices require your API key on the server (or an authenticated dashboard session); the legacy STATIC- bypass was removed.",
     "QR payments bind to authenticated terminal sessions and on-chain confirmation before they hit your ledger.",
     "Payment webhooks are HMAC-signed with a unique event id for your store to verify.",

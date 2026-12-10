@@ -1,7 +1,7 @@
 import type { MarketingLocale } from "./marketing-locales";
 import { defaultMarketingLocale } from "./marketing-locales";
 
-/** Prefix for marketing pages only — platform routes stay unprefixed. */
+/** Prefix for marketing pages only; platform routes stay unprefixed. */
 export function marketingBasePath(locale: MarketingLocale): string {
   return locale === defaultMarketingLocale ? "" : `/${locale}`;
 }

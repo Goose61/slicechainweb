@@ -99,7 +99,7 @@ html{scroll-padding-top:var(--landing-header-h,118px)}
   .fm-announce{min-height:auto;padding:10px var(--pad);gap:12px}
   .fm-announce-text{font-size:10px;letter-spacing:.08em}
   html{scroll-padding-top:var(--landing-header-h,108px)}
-  .fm-hero{padding:calc(var(--landing-header-h,118px) + 12px) var(--pad) 48px}
+  .fm-hero{padding:var(--landing-header-h,96px) var(--pad) 48px}
   .nav-top-actions{margin-left:auto;flex-shrink:0;gap:8px}
   .nav-top-actions > .nav-case-study-btn,
   .nav-top-actions > .nav-demo-btn{display:none}
@@ -108,13 +108,10 @@ html{scroll-padding-top:var(--landing-header-h,118px)}
 @media (max-width:640px){
   .nav-demo-btn{display:none}
   .nav-register-btn{padding:8px 12px}
-  .fm-announce{flex-wrap:wrap;align-items:flex-start;row-gap:8px}
-  .fm-announce-end{width:100%;justify-content:space-between;gap:8px}
-  .landing-page .lang-switcher--banner{flex:1 1 auto;min-width:0}
-  .landing-page .lang-switcher--banner .lang-switcher-select{flex:1;max-width:none;min-width:0}
-  .fm-announce-cta{padding:7px 11px;font-size:9px}
+  .landing-page .lang-switcher--banner{display:none}
+  .fm-announce-end{width:auto}
   .brand-wordmark{font-size:15px}
-  .fm-hero{padding:calc(var(--landing-header-h,112px) + 8px) var(--pad) 32px;min-height:auto}
+  .fm-hero{padding:var(--landing-header-h,96px) var(--pad) 32px;min-height:auto}
   .fm-actions{flex-direction:column;width:100%}
   .fm-actions .btn{width:100%;justify-content:center}
   .fm-risk-reducers{flex-direction:column;gap:10px}

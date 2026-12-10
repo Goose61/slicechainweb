@@ -19,7 +19,7 @@ export function getApiBase(): string {
   }
 
   // Marketing site is static (GitHub Pages). POST to same-origin /api returns 405 from Pages.
-  // Call the API subdomain directly — backend CORS allows slicechain.io origins.
+  // Call the API subdomain directly; backend CORS allows slicechain.io origins.
   if (
     hostname === "slicechain.io" ||
     hostname === "www.slicechain.io" ||
@@ -119,7 +119,7 @@ export const configApi = {
     apiFetch<{ siteKey: string }>("/config/turnstile"),
 };
 
-// Auth (password reset — shared across portals)
+// Auth: password reset shared across portals
 export const authApi = {
   resetPassword: (token: string, newPassword: string) =>
     apiFetch<{ message: string }>("/reset-password/confirm", {

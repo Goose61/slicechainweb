@@ -223,7 +223,7 @@ export default function BusinessDashboard() {
   async function saveSettlementWallets(evmOnly?: string) {
     if (!token) return;
     if (demoMode) {
-      toast.info("Demo mode — wallet changes are not saved.");
+      toast.info("Demo mode: wallet changes are not saved.");
       return;
     }
     const evm = (evmOnly ?? settingsForm.evmWalletAddress).trim();
@@ -831,7 +831,7 @@ export default function BusinessDashboard() {
                     <p className="text-xs text-muted-foreground">Contact support to change your Solana address.</p>
                   </div>
                   <div className="space-y-2">
-                    <Label>Ethereum (0x) payout wallet — Avalanche USDC</Label>
+                    <Label>Ethereum (0x) payout wallet on Avalanche (USDC)</Label>
                     <Input
                       value={settingsForm.evmWalletAddress}
                       onChange={(e) => setSettingsForm((p) => ({ ...p, evmWalletAddress: e.target.value }))}
@@ -842,7 +842,7 @@ export default function BusinessDashboard() {
                       disabled={demoMode}
                     />
                     {settlementWallets?.dualSettlement ? (
-                      <p className="text-xs text-green-700">Dual settlement active — Solana and Avalanche checkouts pay out on-chain with no bridge.</p>
+                      <p className="text-xs text-green-700">Dual settlement active: Solana and Avalanche checkouts pay out on-chain with no bridge.</p>
                     ) : settlementWallets?.needsEvmWallet ? (
                       <p className="text-xs text-amber-700">Add your 0x wallet to receive Avalanche USDC payments.</p>
                     ) : null}
@@ -882,7 +882,7 @@ export default function BusinessDashboard() {
           <DialogHeader>
             <DialogTitle>Add your Avalanche settlement wallet</DialogTitle>
             <DialogDescription>
-              Customers paying with USDC on Avalanche settle directly to your 0x wallet — no bridge fees. Paste the same address you use in MetaMask.
+              Customers paying with USDC on Avalanche settle directly to your 0x wallet with no bridge fees. Paste the same address you use in MetaMask.
             </DialogDescription>
           </DialogHeader>
           <WalletSetupGuide className="mb-3" />

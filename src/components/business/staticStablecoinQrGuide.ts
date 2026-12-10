@@ -3,7 +3,7 @@ import type { StaticStablecoinQr } from "@/lib/api";
 export const STATIC_QR_GUIDE_STEPS = [
   {
     title: "Print and display",
-    body: "Place this QR at your counter. You can stay offline — only the customer needs internet.",
+    body: "Place this QR at your counter. You can stay offline; only the customer needs internet.",
   },
   {
     title: "Customer scans with phone camera",
@@ -30,7 +30,7 @@ export function getStaticQrGuideSteps(qr: StaticStablecoinQr) {
 export function getStaticQrScanNote(qr: StaticStablecoinQr): string | null {
   if (qr.scanHint) return qr.scanHint;
   if (qr.chainKey === "solana" && qr.symbol === "USDC") {
-    return "Solana USDC: scan with the phone camera only — do not use Phantom or Solflare's QR scanner on this code.";
+    return "Solana USDC: scan with the phone camera only. Do not use Phantom or Solflare's QR scanner on this code.";
   }
   return null;
 }
@@ -93,7 +93,7 @@ export async function buildPrintableStaticQrSheet(
   ctx.fillStyle = "#0f172a";
   ctx.font = "bold 22px system-ui, sans-serif";
   const title = options?.merchantName
-    ? `${options.merchantName} — ${qr.symbol} (${qr.chainName})`
+    ? `${options.merchantName}: ${qr.symbol} (${qr.chainName})`
     : `${qr.symbol} on ${qr.chainName}`;
   ctx.fillText(title, padding, padding + 8);
 

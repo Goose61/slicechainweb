@@ -138,7 +138,7 @@ export function FoundingMerchantTab({ token }: FoundingMerchantTabProps) {
           toast.success(
             result.linkedBusiness
               ? "Linked orphan business record. Resume URL refreshed."
-              : "Resume link refreshed — share onboarding URL with merchant"
+              : "Resume link refreshed. Share the onboarding URL with the merchant."
           );
           void navigator.clipboard?.writeText(result.onboardingUrl);
         }

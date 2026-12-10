@@ -2,7 +2,7 @@ import type { LandingStringsOverride } from "../types";
 
 export const overridesEs: LandingStringsOverride = {
   stickyAnnouncement: {
-    full: "Programa Founding Merchant — limitado a las primeras 500 empresas · 50% de descuento de por vida",
+    full: "Programa Founding Merchant: limitado a las primeras 500 empresas · 50% de descuento de por vida",
     short: "Founding Merchant · Primeras 500",
     cta: "Reclamar beneficios",
     ctaAriaLabel: "Reclamar beneficios Founding Merchant",
@@ -13,7 +13,7 @@ export const overridesEs: LandingStringsOverride = {
   landingMeta: {
     title: "SlicePay | Proveedor y procesador global de pagos cripto",
     description:
-      "SlicePay es un proveedor y procesador global de pagos cripto. QR en tienda, POS físico y widget web — precios transparentes y liquidación en USDC.",
+      "SlicePay es un proveedor y procesador global de pagos cripto. QR en tienda, POS físico y widget web: precios transparentes y liquidación en USDC.",
   },
   heroLead:
     "Slice Chain impulsa SlicePay, un proveedor y procesador global de pagos cripto para comercios en todo el mundo: QR en tienda, POS físico y pasarela online con liquidación USDC, multichain y tarifa transparente del 1,9%.",

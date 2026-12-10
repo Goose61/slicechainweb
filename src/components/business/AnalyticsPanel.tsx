@@ -109,7 +109,7 @@ export function AnalyticsPanel({ token, demoMode }: AnalyticsPanelProps) {
   const fmt = (n?: number) =>
     n !== undefined && n !== null
       ? `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
-      : "—";
+      : "N/A";
 
   const txCount = metrics?.metrics?.totalTransactions ?? 0;
   const dailyVolume = Array.isArray(metrics?.metrics?.dailyVolume) ? metrics!.metrics!.dailyVolume! : [];
@@ -164,8 +164,8 @@ export function AnalyticsPanel({ token, demoMode }: AnalyticsPanelProps) {
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
             {[
               { label: "Revenue", value: fmt(metrics.metrics?.totalRevenue), trend: metrics.trends?.revenueGrowth, icon: DollarSign, gradient: "from-green-500 to-emerald-600" },
-              { label: "Transactions", value: metrics.metrics?.totalTransactions?.toLocaleString() ?? "—", trend: metrics.trends?.transactionGrowth, icon: TrendingUp, gradient: "from-blue-500 to-cyan-500" },
-              { label: "Unique Customers", value: metrics.metrics?.uniqueCustomers?.toLocaleString() ?? "—", trend: metrics.trends?.customerGrowth, icon: Users, gradient: "from-violet-500 to-purple-600" },
+              { label: "Transactions", value: metrics.metrics?.totalTransactions?.toLocaleString() ?? "N/A", trend: metrics.trends?.transactionGrowth, icon: TrendingUp, gradient: "from-blue-500 to-cyan-500" },
+              { label: "Unique Customers", value: metrics.metrics?.uniqueCustomers?.toLocaleString() ?? "N/A", trend: metrics.trends?.customerGrowth, icon: Users, gradient: "from-violet-500 to-purple-600" },
               { label: "Avg Order Value", value: fmt(metrics.metrics?.averageTransactionValue), trend: undefined, icon: Star, gradient: "from-orange-500 to-amber-500" },
             ].map(({ label, value, trend, icon: Icon, gradient }) => (
               <Card key={label} className="relative overflow-hidden">
@@ -257,14 +257,14 @@ export function AnalyticsPanel({ token, demoMode }: AnalyticsPanelProps) {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
               <div>
                 <p className="text-xs text-muted-foreground">Total Customers</p>
-                <p className="font-semibold text-base">{report.customerInsights.totalCustomers?.toLocaleString() ?? "—"}</p>
+                <p className="font-semibold text-base">{report.customerInsights.totalCustomers?.toLocaleString() ?? "N/A"}</p>
               </div>
               <div>
                 <p className="text-xs text-muted-foreground">Retention Rate</p>
                 <p className="font-semibold text-base">
                   {report.customerInsights.retentionMetrics?.retentionRate !== undefined
                     ? `${(report.customerInsights.retentionMetrics.retentionRate * 100).toFixed(1)}%`
-                    : "—"}
+                    : "N/A"}
                 </p>
               </div>
               <div>
@@ -276,7 +276,7 @@ export function AnalyticsPanel({ token, demoMode }: AnalyticsPanelProps) {
                 <p className="font-semibold text-base">
                   {report.customerInsights.retentionMetrics?.churnRate !== undefined
                     ? `${(report.customerInsights.retentionMetrics.churnRate * 100).toFixed(1)}%`
-                    : "—"}
+                    : "N/A"}
                 </p>
               </div>
             </div>

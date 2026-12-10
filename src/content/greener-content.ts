@@ -18,11 +18,11 @@ export const greenerContent = {
   edition: "Founder's Edition",
   sectionIndex: "02 · Green Checkout Case Study",
   titleLines: ["The Hidden", "Receipt"],
-  subtitle: "Every payment leaves a financial receipt — and an environmental one.",
+  subtitle: "Every payment leaves a financial receipt and an environmental one.",
   thesis:
     "We only see the first. The second is spread across plastic, paper, terminals, data centers and settlement layers.",
   description:
-    "SlicePay turns QR, POS and web checkout into stablecoin settlement, loyalty and staff rewards — while making the environmental footprint of commerce visible, measurable and improvable.",
+    "SlicePay turns QR, POS and web checkout into stablecoin settlement, loyalty and staff rewards while making the environmental footprint of commerce visible, measurable and improvable.",
   briefInsideTitle: "Inside the case study",
   briefItems: [
     "End-to-end design target vs. Visa operational energy allocation per transaction",
@@ -41,7 +41,7 @@ export const greenerContent = {
   updatesOptIn:
     "Also send me occasional SliceChain research and product updates.",
   successMessage:
-    "Thank you. Check your inbox — we sent you a link to download the Green Initiative case study.",
+    "Thank you. Check your inbox for a link to download the Green Initiative case study.",
   valueStrip: [
     { label: "Solana rail", detail: "0.00412 Wh / tx" },
     { label: "vs Visa ops", detail: "~241× lower allocation" },
@@ -49,14 +49,14 @@ export const greenerContent = {
     { label: "Digital vs card", detail: "0.74 g vs 2.45 g lifecycle" },
   ],
   previewEdition: "Green Initiative Case Study",
-  previewTopic: "The Greener Checkout — payment footprint made visible",
+  previewTopic: "The Greener Checkout: payment footprint made visible",
 };
 
 export const landingGreenerPromo = {
   eyebrow: "Green Initiative",
   title: "The Greener Checkout",
   body:
-    "Read how SlicePay connects efficient stablecoin settlement with a new layer of payment accountability — the hidden environmental receipt behind every transaction.",
+    "Read how SlicePay connects efficient stablecoin settlement with a new layer of payment accountability: the hidden environmental receipt behind every transaction.",
   ctaPage: "Explore the case study",
   ctaForm: "Email me the PDF",
 };

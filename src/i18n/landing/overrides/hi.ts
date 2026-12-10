@@ -2,7 +2,7 @@ import type { LandingStringsOverride } from "../types";
 
 export const overridesHi: LandingStringsOverride = {
   stickyAnnouncement: {
-    full: "Founding Merchant कार्यक्रम — पहले 500 व्यवसाय · जीवनभर 50% छूट",
+    full: "Founding Merchant कार्यक्रम: पहले 500 व्यवसाय · जीवनभर 50% छूट",
     short: "Founding Merchant · पहले 500",
     cta: "लाभ प्राप्त करें",
     ctaAriaLabel: "Founding Merchant लाभ",
@@ -13,10 +13,10 @@ export const overridesHi: LandingStringsOverride = {
   landingMeta: {
     title: "SlicePay | वैश्विक क्रिप्टो भुगतान प्रदाता और प्रोसेसर",
     description:
-      "SlicePay वैश्विक क्रिप्टो भुगतान प्रदाता है। स्टोर QR, POS और वेब पे विजेट — पारदर्शी मूल्य और USDC निपटान।",
+      "SlicePay वैश्विक क्रिप्टो भुगतान प्रदाता है। स्टोर QR, POS और वेब पे विजेट: पारदर्शी मूल्य और USDC निपटान।",
   },
   heroLead:
-    "Slice Chain, SlicePay चलाती है — दुकानों, POS और ऑनलाइन गेटवे के साथ USDC निपटान, मल्टी-चेन और 1.9% पारदर्शी शुल्क वाली वैश्विक क्रिप्टो भुगतान अवसंरचना।",
+    "Slice Chain, SlicePay चलाती है: दुकानों, POS और ऑनलाइन गेटवे के साथ USDC निपटान, मल्टी-चेन और 1.9% पारदर्शी शुल्क वाली वैश्विक क्रिप्टो भुगतान अवसंरचना।",
   heroUi: {
     eyebrow: "QR भुगतान · मल्टी-चेन अनुपालन",
     alwaysOn: "24/7 · हमेशा चालू",
