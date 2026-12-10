@@ -30,7 +30,12 @@ const RoiCalculator = dynamic(
 
 export function LandingFoundingMerchant() {
   const locale = useMarketingLocale();
-  const { foundingMerchant, foundingMerchantHeroImage, heroOnlineGateway } = useLandingContent();
+  const {
+    foundingMerchant,
+    foundingMerchantHeroImage,
+    heroOnlineGateway,
+    navPositioningLine,
+  } = useLandingContent();
   const [volume, setVolume] = useState(getDefaultRoiVolume);
   const [traditionalFee, setTraditionalFee] = useState(getDefaultTraditionalFee);
   const [signupOpen, setSignupOpen] = useState(false);
@@ -104,6 +109,7 @@ export function LandingFoundingMerchant() {
           role="img"
           aria-label=""
         />
+        <p className="fm-mobile-positioning">{navPositioningLine}</p>
         <div className="fm-hero-inner wrap">
           <div className="fm-hero-grid">
             <div className="fm-hero-copy" id="founding-merchant">
