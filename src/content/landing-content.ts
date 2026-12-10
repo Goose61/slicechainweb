@@ -35,7 +35,7 @@ export const f6sAward = {
 };
 
 export const stickyAnnouncement = {
-  full: "Founding Merchant Program - limited to the first 500 businesses · 50% off platform fees for life",
+  full: "Founding Merchant Program - limited to the first 500 businesses · No setup or onboarding fees",
   short: "Founding Merchant Program · First 500",
   cta: "SIGN-UP NOW!",
   ctaAriaLabel: "Sign up for the Founding Merchant program now",
@@ -126,8 +126,7 @@ export const foundingMerchant = {
   maxSpots: 500,
   benefits: [
     "Lifetime Founding Merchant Status",
-    "50% off platform subscription fees for life",
-    "Zero setup and onboarding fees",
+    "No setup or onboarding fees",
     "Priority support access",
     "Early access to new features",
     "Founding Merchant Badge",
@@ -140,7 +139,7 @@ export const foundingMerchant = {
   demoCta: "See the 60-Second Demo",
   useSlicePayCta: "Use SlicePay now",
   riskReducers: [
-    "No setup or onboarding fee",
+    "No setup or onboarding fees",
     "Priority support",
     "Limited to 500 businesses",
   ],

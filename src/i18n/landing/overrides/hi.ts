@@ -2,7 +2,7 @@ import type { LandingStringsOverride } from "../types";
 
 export const overridesHi: LandingStringsOverride = {
   stickyAnnouncement: {
-    full: "Founding Merchant कार्यक्रम: पहले 500 व्यवसाय · जीवनभर 50% छूट",
+    full: "Founding Merchant कार्यक्रम: पहले 500 व्यवसाय · कोई सेटअप या ऑनबोर्डिंग शुल्क नहीं",
     short: "Founding Merchant · पहले 500",
     cta: "लाभ प्राप्त करें",
     ctaAriaLabel: "Founding Merchant लाभ",

@@ -2,7 +2,7 @@ import type { LandingStringsOverride } from "../types";
 
 export const overridesPt: LandingStringsOverride = {
   stickyAnnouncement: {
-    full: "Programa Founding Merchant: primeiras 500 empresas · 50% de desconto vitalício",
+    full: "Programa Founding Merchant: primeiras 500 empresas · Sem taxas de configuração ou integração",
     short: "Founding Merchant · 500 vagas",
     cta: "Garantir benefícios",
     ctaAriaLabel: "Garantir benefícios Founding Merchant",

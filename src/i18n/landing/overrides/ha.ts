@@ -3,7 +3,7 @@ import type { LandingStringsOverride } from "../types";
 /** Hausa marketing copy (Latin / Boko script). */
 export const overridesHa: LandingStringsOverride = {
   stickyAnnouncement: {
-    full: "Shirin Founding Merchant: ƙungiyoyi 500 na farko kawai · ragi 50% har abada",
+    full: "Shirin Founding Merchant: ƙungiyoyi 500 na farko kawai · babu kuɗin saiti ko shiga",
     short: "Founding Merchant · 500 na farko",
     cta: "Samu fa'idoji",
     ctaAriaLabel: "Samu fa'idodin Founding Merchant",

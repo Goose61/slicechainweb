@@ -6,7 +6,7 @@ export const overridesZhCn: LandingStringsOverride = {
     alt: "F6S 金融科技排名第 29，SliceChain Holdings 在 200 万家初创公司中上榜",
   },
   stickyAnnouncement: {
-    full: "创始商户计划，仅限前 500 家企业 · 平台费用终身 5 折",
+    full: "创始商户计划，仅限前 500 家企业 · 无开通与入驻费",
     short: "创始商户计划 · 前 500 名",
     cta: "领取创始权益",
     ctaAriaLabel: "领取创始商户权益",
@@ -46,8 +46,7 @@ export const overridesZhCn: LandingStringsOverride = {
     maxSpots: 500,
     benefits: [
       "终身创始商户身份",
-      "平台订阅费终身 5 折",
-      "零开通与入驻费",
+      "无开通与入驻费",
       "优先支持通道",
       "新功能抢先体验",
       "创始商户徽章",

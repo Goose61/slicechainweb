@@ -53,7 +53,7 @@ a{color:var(--blue)}a:hover{color:var(--blue2)}img{display:block;max-width:100%}
 .ban{background:var(--org);color:#1A1206;padding:10px 20px;display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;align-items:center;font-size:14px;font-weight:500;text-align:center}
 .ban a{color:#1A1206;font-weight:700;text-underline-offset:3px}
 </style>
-<div class="ban"><span><strong>Founding Merchant Program</strong> - limited to the first 500 businesses · 50% off platform fees for life</span><a href="https://slicechain.io/?founding-signup=1#founding-merchant">Claim Founding Benefits →</a></div>
+<div class="ban"><span><strong>Founding Merchant Program</strong> - limited to the first 500 businesses · No setup or onboarding fees</span><a href="https://slicechain.io/?founding-signup=1#founding-merchant">Claim Founding Benefits →</a></div>
 
 <!-- ===== Header ===== -->
 <style>
@@ -159,7 +159,7 @@ input[type=range]{width:100%;accent-color:var(--blue);height:28px;margin:10px 0 
 <a class="btn bg" href="https://app.slicechain.io/business/demo" style="min-height:54px;padding:0 26px;font-size:16px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>See the 60-Second Demo</a>
 </div>
 <ul class="chk rv" style="--d:.34s">
-<li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6EE7A8" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>No setup or onboarding fee</li>
+<li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6EE7A8" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>No setup or onboarding fees</li>
 <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6EE7A8" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>Priority support</li>
 <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6EE7A8" stroke-width="2.5" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>Limited to 500 businesses</li>
 </ul>
@@ -478,7 +478,7 @@ $('#dnav').innerHTML = sections.map(([id, t], i) => `<li><a href="#${id}"><b>${n
 $('#fnav').insertAdjacentHTML('beforeend', sections.map(([id, t]) => `<a class="nl" href="#${id}">${esc(t)}</a>`).join(''));
 $('#lang').innerHTML = ['English', '简体中文', 'Español', 'Français', 'Deutsch', 'Português', '日本語', 'Hausa', 'עברית', 'हिन्दी', 'العربية'].map((l) => `<option>${l}</option>`).join('');
 
-const perks = ['Lifetime Founding Merchant Status', '50% off platform subscription fees for life', 'Zero setup and onboarding fees', 'Priority support access', 'Early access to new features', 'Founding Merchant Badge', 'Product roadmap influence', 'Preferred pricing on future SliceChain products'];
+const perks = ['Lifetime Founding Merchant Status', 'No setup or onboarding fees', 'Priority support access', 'Early access to new features', 'Founding Merchant Badge', 'Product roadmap influence', 'Preferred pricing on future SliceChain products'];
 $('#perks').innerHTML = perks.map((p, i) => `<li class="rv" style="--d:${(i * 0.05).toFixed(2)}s">${ok('#F5B36B')}${esc(p)}</li>`).join('');
 
 const strip = ['SlicePay QR Payments', 'Crypto Payments for Businesses', 'Multi Chain Payments', 'Pay with Any Wallet', 'Cross-Chain Compliant', 'USDC & USDT Supported', 'SLICE Loyalty Rewards', '1.9% Business Fee', 'Employee Commissions', 'Website Pay Widget', 'Global Payment Processing'];

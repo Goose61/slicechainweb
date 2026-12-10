@@ -2,7 +2,7 @@ import type { LandingStringsOverride } from "../types";
 
 export const overridesHe: LandingStringsOverride = {
   stickyAnnouncement: {
-    full: "תוכנית Founding Merchant: 500 עסקים ראשונים · 50% הנחה לכל החיים",
+    full: "תוכנית Founding Merchant: 500 עסקים ראשונים · ללא דמי הקמה או הצטרפות",
     short: "Founding Merchant · 500 ראשונים",
     cta: "קבלו הטבות",
     ctaAriaLabel: "קבלת הטבות Founding Merchant",

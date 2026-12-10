@@ -2,7 +2,7 @@ import type { LandingStringsOverride } from "../types";
 
 export const overridesJa: LandingStringsOverride = {
   stickyAnnouncement: {
-    full: "ファウンディング・マーチャント，先着500社 · 手数料永続50%オフ",
+    full: "ファウンディング・マーチャント，先着500社 · セットアップ・オンボーディング費用なし",
     short: "ファウンディング · 500社限定",
     cta: "特典を受け取る",
     ctaAriaLabel: "ファウンディング・マーチャント特典",
