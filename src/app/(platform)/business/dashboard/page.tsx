@@ -41,6 +41,8 @@ import { ClientErrorLogger } from "@/components/client-error-logger";
 import { PajSettlementPanel } from "@/components/business/PajSettlementPanel";
 import { AnalyticsPanel } from "@/components/business/AnalyticsPanel";
 import { StaticStablecoinQrList } from "@/components/business/StaticStablecoinQrList";
+import { WalletSetupGuide } from "@/components/business/WalletSetupGuide";
+import type { SettlementWalletProfile } from "@/lib/api";
 
 function getCustomerWallet(tx: Transaction) {
   return tx.customerWallet || (tx.walletAddress && tx.walletAddress !== "external" ? tx.walletAddress : null);
@@ -99,8 +101,12 @@ export default function BusinessDashboard() {
   const [loading, setLoading] = useState(true);
   const [selectedTx, setSelectedTx] = useState<Transaction | null>(null);
   const [settingsForm, setSettingsForm] = useState({
-    businessName: "", contactEmail: "", contactPhone: "", walletAddress: "", emailNotifications: true,
+    businessName: "", contactEmail: "", contactPhone: "", walletAddress: "", evmWalletAddress: "", emailNotifications: true,
   });
+  const [settlementWallets, setSettlementWallets] = useState<SettlementWalletProfile | null>(null);
+  const [evmWalletPromptOpen, setEvmWalletPromptOpen] = useState(false);
+  const [evmPromptDraft, setEvmPromptDraft] = useState("");
+  const [savingEvmWallet, setSavingEvmWallet] = useState(false);
   const [savingSettings, setSavingSettings] = useState(false);
   const [employeesLoading, setEmployeesLoading] = useState(false);
   const [activeTab, setActiveTab] = useState("overview");
@@ -141,17 +147,38 @@ export default function BusinessDashboard() {
         businessApi.getProfile(t),
         businessApi.getTransactions(t),
       ]);
-      setBusiness({ ...profileRes.business, fiatSettlement: profileRes.fiatSettlement });
+      const wallets = profileRes.settlementWallets ?? profileRes.business.settlementWallets ?? null;
+      setSettlementWallets(wallets);
+      setBusiness({
+        ...profileRes.business,
+        fiatSettlement: profileRes.fiatSettlement,
+        settlementWallets: wallets ?? undefined,
+      });
       const txs = txRes.transactions;
       setTransactions(txs);
       setAnalytics(calcAnalytics(txs));
+      const sol =
+        wallets?.solanaWalletAddress ||
+        profileRes.business.businessWallet?.publicKey ||
+        profileRes.business.walletAddress ||
+        "";
+      const evm = wallets?.evmWalletAddress || "";
       setSettingsForm({
         businessName: profileRes.business.businessName,
         contactEmail: profileRes.business.contact?.email || "",
         contactPhone: profileRes.business.contact?.phone || "",
-        walletAddress: profileRes.business.businessWallet?.publicKey || profileRes.business.walletAddress || "",
+        walletAddress: sol,
+        evmWalletAddress: evm,
         emailNotifications: profileRes.business.settings?.emailNotifications !== false,
       });
+      if (
+        !demoMode &&
+        wallets?.needsEvmWallet &&
+        !sessionStorage.getItem("slicepay_evm_wallet_prompt_dismissed")
+      ) {
+        setEvmPromptDraft(evm);
+        setEvmWalletPromptOpen(true);
+      }
     } catch (err: unknown) {
       if (isSessionExpiredError(err)) {
         toast.error("Session expired. Please sign in again.");
@@ -192,6 +219,32 @@ export default function BusinessDashboard() {
   useEffect(() => {
     if (token && activeTab === "employees") loadEmployees();
   }, [token, activeTab, loadEmployees]);
+
+  async function saveSettlementWallets(evmOnly?: string) {
+    if (!token) return;
+    if (demoMode) {
+      toast.info("Demo mode — wallet changes are not saved.");
+      return;
+    }
+    const evm = (evmOnly ?? settingsForm.evmWalletAddress).trim();
+    if (!/^0x[a-fA-F0-9]{40}$/.test(evm)) {
+      toast.error("Enter a valid 0x wallet address.");
+      return;
+    }
+    setSavingEvmWallet(true);
+    try {
+      const res = await businessApi.updateSettlementWallets(token, { evmWalletAddress: evm });
+      setSettlementWallets(res.settlementWallets);
+      setSettingsForm((p) => ({ ...p, evmWalletAddress: res.settlementWallets.evmWalletAddress || evm }));
+      setEvmWalletPromptOpen(false);
+      sessionStorage.setItem("slicepay_evm_wallet_prompt_dismissed", "1");
+      toast.success("Avalanche settlement wallet saved.");
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Failed to save wallet");
+    } finally {
+      setSavingEvmWallet(false);
+    }
+  }
 
   async function saveSettings() {
     if (!token) return;
@@ -763,17 +816,48 @@ export default function BusinessDashboard() {
                       onChange={(e) => setSettingsForm((p) => ({ ...p, contactPhone: e.target.value }))}
                     />
                   </div>
+                  <div className="space-y-2 md:col-span-2">
+                    <Label>Settlement wallets</Label>
+                    <WalletSetupGuide />
+                  </div>
                   <div className="space-y-2">
-                    <Label>Solana Wallet Address</Label>
+                    <Label>Solana payout wallet</Label>
                     <Input
                       readOnly
                       value={settingsForm.walletAddress}
                       placeholder="Not configured"
                       className="font-mono text-sm bg-muted cursor-not-allowed"
                     />
-                    <p className="text-xs text-muted-foreground">Contact support to update your wallet address.</p>
+                    <p className="text-xs text-muted-foreground">Contact support to change your Solana address.</p>
+                  </div>
+                  <div className="space-y-2">
+                    <Label>Ethereum (0x) payout wallet — Avalanche USDC</Label>
+                    <Input
+                      value={settingsForm.evmWalletAddress}
+                      onChange={(e) => setSettingsForm((p) => ({ ...p, evmWalletAddress: e.target.value }))}
+                      placeholder="0x…"
+                      className="font-mono text-sm"
+                      spellCheck={false}
+                      autoComplete="off"
+                      disabled={demoMode}
+                    />
+                    {settlementWallets?.dualSettlement ? (
+                      <p className="text-xs text-green-700">Dual settlement active — Solana and Avalanche checkouts pay out on-chain with no bridge.</p>
+                    ) : settlementWallets?.needsEvmWallet ? (
+                      <p className="text-xs text-amber-700">Add your 0x wallet to receive Avalanche USDC payments.</p>
+                    ) : null}
                   </div>
                 </div>
+                {!demoMode && (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    onClick={() => saveSettlementWallets()}
+                    disabled={savingEvmWallet}
+                  >
+                    {savingEvmWallet ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Saving wallet…</> : "Save settlement wallet"}
+                  </Button>
+                )}
                 <div className="flex items-center gap-3">
                   <Switch
                     checked={settingsForm.emailNotifications}
@@ -792,6 +876,48 @@ export default function BusinessDashboard() {
           </TabsContent>
         </Tabs>
       </div>
+
+      <Dialog open={evmWalletPromptOpen} onOpenChange={setEvmWalletPromptOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Add your Avalanche settlement wallet</DialogTitle>
+            <DialogDescription>
+              Customers paying with USDC on Avalanche settle directly to your 0x wallet — no bridge fees. Paste the same address you use in MetaMask.
+            </DialogDescription>
+          </DialogHeader>
+          <WalletSetupGuide className="mb-3" />
+          <div className="space-y-2">
+            <Label htmlFor="evm-prompt-wallet">Ethereum (0x) address</Label>
+            <Input
+              id="evm-prompt-wallet"
+              value={evmPromptDraft}
+              onChange={(e) => setEvmPromptDraft(e.target.value)}
+              placeholder="0x…"
+              className="font-mono text-sm"
+              spellCheck={false}
+            />
+          </div>
+          <div className="flex gap-2 pt-2">
+            <Button
+              className="flex-1"
+              onClick={() => saveSettlementWallets(evmPromptDraft)}
+              disabled={savingEvmWallet}
+            >
+              {savingEvmWallet ? <Loader2 className="w-4 h-4 animate-spin" /> : "Save & continue"}
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => {
+                sessionStorage.setItem("slicepay_evm_wallet_prompt_dismissed", "1");
+                setEvmWalletPromptOpen(false);
+                setActiveTab("settings");
+              }}
+            >
+              Later
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* Transaction Detail Dialog */}
       <Dialog open={!!selectedTx} onOpenChange={() => setSelectedTx(null)}>

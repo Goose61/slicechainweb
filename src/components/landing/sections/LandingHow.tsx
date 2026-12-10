@@ -9,7 +9,7 @@ export function LandingHow() {
   const portalHref = appUrl(portalPath);
 
   return (
-    <section className="section how" id="marketing">
+    <section className="section sec how dk wv" id="marketing">
       <div className="wrap">
         <div className="section-head">
           <div>

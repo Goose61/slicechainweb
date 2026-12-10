@@ -385,6 +385,9 @@ export const galleryImages = [
   { src: `${A}/steve.jpg`, alt: "SliceChain team representing SlicePay at a live merchant event" },
   { src: `${A}/xeus.jpg`, alt: "SlicePay community at Blockfest Africa - Web3 payments in the field" },
   { src: `${A}/stablecon.jpg`, alt: "SlicePay at Stablecon Salons Africa Series 2026" },
+  { src: `${A}/blockchain_conf.jpg`, alt: "SlicePay at Blockchain Africa Conference" },
+  { src: `${A}/slicepay_showcase.jpg`, alt: "SlicePay showcase for university students" },
+  { src: `${A}/stablecoin_summit.jpg`, alt: "SlicePay at Africa Stablecoin Summit 2026" },
   { src: `${A}/pizza/campaign-gallery/photo_2026-07-30_22-02-38.jpg`, alt: "SliceChain at Startup Club ZA" },
 ];
 

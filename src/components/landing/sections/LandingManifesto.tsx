@@ -7,7 +7,7 @@ export function LandingManifesto() {
   const { aboutSlicePay, brandMark, mission, platformPillars } = useLandingContent();
   return (
     <>
-      <section className="section manifesto" id="mission">
+      <section className="section sec manifesto" id="mission">
         <div className="wrap">
           <div className="section-num" data-reveal>
             02 · {mission.subtitle}
@@ -32,7 +32,7 @@ export function LandingManifesto() {
         </div>
       </section>
 
-      <section className="section manifesto" id="about">
+      <section className="section sec manifesto band-tinted" id="about">
         <div className="wrap">
           <div className="section-num" data-reveal>
             03 · {aboutSlicePay.subtitle}

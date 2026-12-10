@@ -5,13 +5,15 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Loader2 } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
-import { foundingMerchantApi } from "@/lib/api";
+import { foundingMerchantApi, type FoundingMerchantOnboardingPrefill } from "@/lib/api";
 import { normalizeTaxId } from "@/lib/normalizeTaxId";
 import { businessSignupPath } from "@/content/landing-content";
+import { WalletSetupGuide } from "@/components/business/WalletSetupGuide";
 
 const TOTAL_STEPS = 2;
 
 const SOLANA_WALLET_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+const EVM_WALLET_RE = /^0x[a-fA-F0-9]{40}$/;
 
 type AddressFields = {
   street: string;
@@ -19,19 +21,6 @@ type AddressFields = {
   state: string;
   zipCode: string;
   country: string;
-};
-
-type Prefill = {
-  email: string;
-  businessName: string;
-  ownerName: string;
-  businessEmail: string;
-  phone: string;
-  businessType: string;
-  city: string;
-  state: string;
-  country: string;
-  hasAccount: boolean;
 };
 
 function emptyAddress(country = "US"): AddressFields {
@@ -63,13 +52,15 @@ export default function OnboardingWizard() {
 
   const [taxId, setTaxId] = useState("");
   const [solanaWallet, setSolanaWallet] = useState("");
+  const [evmWallet, setEvmWallet] = useState("");
   const [staffCount, setStaffCount] = useState("");
   const [registeredAddress, setRegisteredAddress] = useState<AddressFields>(emptyAddress());
   const [billingAddress, setBillingAddress] = useState<AddressFields>(emptyAddress());
+  const [accountExistsHint, setAccountExistsHint] = useState(false);
 
   const progressValue = useMemo(() => (step / TOTAL_STEPS) * 100, [step]);
 
-  const applyPrefill = useCallback((data: Prefill) => {
+  const applyPrefill = useCallback((data: FoundingMerchantOnboardingPrefill) => {
     setEmail(data.email || "");
     setBusinessName(data.businessName || "");
     setOwnerName(data.ownerName || "");
@@ -89,10 +80,28 @@ export default function OnboardingWizard() {
       state: data.state || prev.state,
       country: data.country || prev.country || "US",
     }));
+
+    const draft = data.kycDraft;
+    if (draft?.taxId) setTaxId(draft.taxId);
+    if (draft?.solanaWallet) setSolanaWallet(draft.solanaWallet);
+    if (draft?.evmWallet) setEvmWallet(draft.evmWallet);
+    if (draft?.staffCount != null) setStaffCount(String(draft.staffCount));
+    if (draft?.registeredAddress) {
+      setRegisteredAddress((prev) => ({ ...prev, ...draft.registeredAddress }));
+    }
+    if (draft?.billingAddress) {
+      setBillingAddress((prev) => ({ ...prev, ...draft.billingAddress }));
+    }
+
     const existingToken = localStorage.getItem("businessToken");
-    if (data.hasAccount && existingToken) {
-      setAuthToken(existingToken);
-      setStep(2);
+    if (data.hasAccount) {
+      setAccountExistsHint(true);
+      if (existingToken) {
+        setAuthToken(existingToken);
+        setStep(2);
+      } else {
+        setStep(1);
+      }
     }
   }, []);
 
@@ -130,6 +139,46 @@ export default function OnboardingWizard() {
       cancelled = true;
     };
   }, [token, applyPrefill, router]);
+
+  useEffect(() => {
+    if (step !== 2) return;
+    const jwt = authToken || localStorage.getItem("businessToken");
+    if (!jwt || !token) return;
+
+    const timeout = window.setTimeout(() => {
+      foundingMerchantApi
+        .saveOnboardingDraft(jwt, {
+          token,
+          taxId: taxId ? normalizeTaxId(taxId) : undefined,
+          solanaWallet: solanaWallet.trim() || undefined,
+          evmWallet: evmWallet.trim() || undefined,
+          staffCount: staffCount ? Number(staffCount) : undefined,
+          registeredAddress,
+          billingAddress,
+        })
+        .catch(() => undefined);
+    }, 800);
+
+    return () => window.clearTimeout(timeout);
+  }, [
+    step,
+    authToken,
+    token,
+    taxId,
+    solanaWallet,
+    evmWallet,
+    staffCount,
+    registeredAddress,
+    billingAddress,
+  ]);
+
+  function formatKycError(err: unknown): string {
+    const e = err as Error & { code?: string };
+    if (e.code === "DUPLICATE_KEY" || e.code === "TAX_ID_EXISTS") {
+      return "This registration may already be on file. Sign in at Business Login, or re-enter your password on step 1 and submit again.";
+    }
+    return e.message || "Failed to complete setup";
+  }
 
   function updateRegistered<K extends keyof AddressFields>(key: K, value: string) {
     setRegisteredAddress((prev) => ({ ...prev, [key]: value }));
@@ -180,6 +229,9 @@ export default function OnboardingWizard() {
     if (!SOLANA_WALLET_RE.test(solanaWallet.trim())) {
       return "Enter a valid Solana wallet address (32–44 base58 characters).";
     }
+    if (!EVM_WALLET_RE.test(evmWallet.trim())) {
+      return "Enter a valid Ethereum (0x) wallet address for Avalanche USDC payouts.";
+    }
     const staff = Number(staffCount);
     if (!Number.isFinite(staff) || staff < 0 || !Number.isInteger(staff)) {
       return "Enter a valid number of staff.";
@@ -226,6 +278,7 @@ export default function OnboardingWizard() {
         state: registeredAddress.state.trim(),
         taxId: normalizeTaxId(taxId),
         solanaWallet: solanaWallet.trim(),
+        evmWallet: evmWallet.trim(),
         staffCount: Number(staffCount),
         registeredAddress: {
           street: registeredAddress.street.trim(),
@@ -249,7 +302,7 @@ export default function OnboardingWizard() {
       localStorage.setItem("businessEmail", businessEmail.trim() || email);
       router.replace("/business/dashboard");
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Failed to complete setup");
+      setError(formatKycError(err));
     } finally {
       setSubmitting(false);
     }
@@ -258,7 +311,9 @@ export default function OnboardingWizard() {
   const stepTitle = step === 1 ? "Create your password" : "Legal & payment details";
   const stepSub =
     step === 1
-      ? "Your email is confirmed. Set a password to create your official SlicePay account."
+      ? accountExistsHint
+        ? "Your login already exists. Re-enter your password to continue business setup on this device."
+        : "Your email is confirmed. Set a password to create your official SlicePay account."
       : "We already have your business details from your application. Add tax ID, wallet, staff count, and addresses to finish.";
 
   return (
@@ -363,13 +418,26 @@ export default function OnboardingWizard() {
                       required
                     />
                   </div>
+                  <WalletSetupGuide className="ob-full-width" />
                   <div className="ob-field">
-                    <label htmlFor="ob-wallet">Solana wallet</label>
+                    <label htmlFor="ob-wallet-sol">Solana payout wallet</label>
                     <input
-                      id="ob-wallet"
+                      id="ob-wallet-sol"
                       value={solanaWallet}
                       onChange={(e) => setSolanaWallet(e.target.value)}
                       placeholder="Base58 public key"
+                      required
+                      spellCheck={false}
+                      autoComplete="off"
+                    />
+                  </div>
+                  <div className="ob-field">
+                    <label htmlFor="ob-wallet-evm">Ethereum (0x) payout wallet</label>
+                    <input
+                      id="ob-wallet-evm"
+                      value={evmWallet}
+                      onChange={(e) => setEvmWallet(e.target.value)}
+                      placeholder="0x… (Avalanche USDC settlements)"
                       required
                       spellCheck={false}
                       autoComplete="off"

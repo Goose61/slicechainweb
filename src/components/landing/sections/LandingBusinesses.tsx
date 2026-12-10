@@ -6,7 +6,7 @@ import { useLandingContent } from "../LandingLocaleContext";
 export function LandingBusinesses() {
   const { brandMark, businesses } = useLandingContent();
   return (
-    <section className="section biz" id="businesses">
+    <section className="section sec biz" id="businesses">
       <div className="wrap">
         <div className="section-num" data-reveal>
           06 · {brandMark} for Businesses

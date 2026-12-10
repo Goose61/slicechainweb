@@ -55,7 +55,7 @@ export function RoiCalculator({
   const calc = foundingMerchant.calculator;
 
   return (
-    <aside className="fm-calculator" id="calculator" aria-label="SlicePay savings estimate">
+    <aside className="fm-calculator calc" id="calculator" aria-label="SlicePay savings estimate">
       <div className="fm-calc-top">
         <p className="mono">{calc.eyebrow}</p>
         <h2 className="display fm-calc-title">{calc.title}</h2>

@@ -6,7 +6,7 @@ import { useLandingContent } from "../LandingLocaleContext";
 export function LandingSecurity() {
   const { securitySection } = useLandingContent();
   return (
-    <section className="section security" id="security">
+    <section className="section sec security" id="security">
       <div className="wrap">
         <div className="section-num" data-reveal>
           08 · {securitySection.subtitle}

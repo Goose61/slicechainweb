@@ -1,86 +1,113 @@
 "use client";
 
 import { useLandingContent } from "../LandingLocaleContext";
-
-import { useCallback, useEffect, useState } from "react";
-
-const SLIDE_MS = 5000;
-const FADE_MS = 800;
+import { useCallback, useEffect, useRef, useState } from "react";
 
 export function CampaignGallery() {
   const { gallery, galleryImages } = useLandingContent();
+  const carRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
 
-  const goTo = useCallback((index: number) => {
-    setActive(((index % galleryImages.length) + galleryImages.length) % galleryImages.length);
+  const syncActiveFromScroll = useCallback(() => {
+    const car = carRef.current;
+    if (!car) return;
+    const slides = [...car.querySelectorAll<HTMLElement>(".gallery-slide")];
+    if (!slides.length) return;
+    const x = car.scrollLeft;
+    let best = 0;
+    let bestDist = Infinity;
+    slides.forEach((slide, i) => {
+      const dist = Math.abs(slide.offsetLeft - car.offsetLeft - x);
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = i;
+      }
+    });
+    setActive(best);
   }, []);
 
-  const step = useCallback((dir: 1 | -1) => goTo(active + dir), [active, goTo]);
+  const goTo = useCallback(
+    (index: number) => {
+      const car = carRef.current;
+      if (!car) return;
+      const slides = [...car.querySelectorAll<HTMLElement>(".gallery-slide")];
+      if (!slides.length) return;
+      const next = ((index % slides.length) + slides.length) % slides.length;
+      const slide = slides[next];
+      car.scrollTo({
+        left: slide.offsetLeft - car.offsetLeft,
+        behavior: "smooth",
+      });
+      setActive(next);
+    },
+    []
+  );
 
   useEffect(() => {
-    const timer = setInterval(() => step(1), SLIDE_MS);
-    return () => clearInterval(timer);
-  }, [active, step]);
+    const car = carRef.current;
+    if (!car) return;
+    car.addEventListener("scroll", syncActiveFromScroll, { passive: true });
+    return () => car.removeEventListener("scroll", syncActiveFromScroll);
+  }, [syncActiveFromScroll]);
+
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "ArrowRight") {
+      e.preventDefault();
+      goTo(active + 1);
+    }
+    if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      goTo(active - 1);
+    }
+  };
 
   return (
-    <section className="section memes gallery-section" id="gallery">
+    <section className="section sec gallery-section" id="gallery" style={{ paddingTop: 0 }}>
       <div className="wrap">
-        <div className="section-num">09 · {gallery.subtitle}</div>
-        <div className="memes-head">
-          <h2>
-            <span className="stroked">Campaign</span>
-            <br />
-            Gallery
-          </h2>
+        <div className="gallery-head">
           <div>
-            <p className="mono" style={{ marginBottom: 14, color: "var(--bone-soft)" }}>
-              {gallery.title}
-            </p>
+            <p className="eyebrow">09 · {gallery.subtitle}</p>
+            <h2 className="h2">
+              Campaign <em>Gallery</em>
+            </h2>
+            <p className="gallery-kicker">{gallery.title}</p>
+          </div>
+          <div className="cnav gallery-cnav">
+            <button type="button" aria-label="Previous photo" onClick={() => goTo(active - 1)}>
+              ←
+            </button>
+            <button type="button" aria-label="Next photo" onClick={() => goTo(active + 1)}>
+              →
+            </button>
           </div>
         </div>
 
-        <div className="campaign-slideshow">
-          <button
-            type="button"
-            className="campaign-slideshow-nav prev"
-            onClick={() => step(-1)}
-            aria-label="Previous slide"
-          >
-            ←
-          </button>
-
-          <div className="campaign-slideshow-stage">
-            <img
-              key={galleryImages[active].src}
-              src={galleryImages[active].src}
-              alt={galleryImages[active].alt}
-              className="is-active"
-              style={{ transitionDuration: `${FADE_MS}ms` }}
-              loading="lazy"
-              decoding="async"
-            />
-            <p className="campaign-slideshow-caption">{galleryImages[active].alt}</p>
-          </div>
-
-          <button
-            type="button"
-            className="campaign-slideshow-nav next"
-            onClick={() => step(1)}
-            aria-label="Next slide"
-          >
-            →
-          </button>
+        <div
+          className="car gallery-car"
+          ref={carRef}
+          tabIndex={0}
+          aria-label="SlicePay gallery"
+          onKeyDown={onKeyDown}
+        >
+          {galleryImages.map((item) => (
+            <figure key={item.src} className="slide gallery-slide">
+              <div className="ph">
+                <img src={item.src} alt={item.alt} loading="lazy" decoding="async" />
+              </div>
+              <figcaption>{item.alt}</figcaption>
+            </figure>
+          ))}
         </div>
 
-        <div className="campaign-slideshow-dots" role="tablist" aria-label="Gallery slides">
+        <div className="dots gallery-dots" role="tablist" aria-label="Gallery photos">
           {galleryImages.map((item, index) => (
             <button
               key={item.src}
               type="button"
               role="tab"
               aria-selected={index === active}
-              aria-label={`Slide ${index + 1}`}
-              className={index === active ? "active" : undefined}
+              aria-label={`Photo ${index + 1}`}
+              className={index === active ? "on" : undefined}
               onClick={() => goTo(index)}
             />
           ))}

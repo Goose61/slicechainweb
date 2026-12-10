@@ -7,13 +7,10 @@ export function LandingMarquee() {
   const { marqueeItems } = useLandingContent();
   const items = [...marqueeItems, ...marqueeItems];
   return (
-    <div className="marquee">
-      <div className="track" aria-hidden="true">
+    <div className="marquee strip" aria-label="SlicePay features">
+      <div className="track mq" aria-hidden="true">
         {items.map((text, i) => (
-          <span key={i}>
-            {text}
-            <span className="dot"></span>
-          </span>
+          <span key={i}>{text}</span>
         ))}
       </div>
     </div>

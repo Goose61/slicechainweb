@@ -26,7 +26,7 @@ export function LandingFooter() {
   const employeeLoginHref = appUrl(employeeLoginPath);
 
   return (
-    <footer className="foot" id="footer">
+    <footer className="foot ft dk wv" id="footer">
       <div className="foot-big">{brandMark}</div>
       <div className="wrap" style={{ position: "relative", zIndex: 2 }}>
         <div className="foot-grid">

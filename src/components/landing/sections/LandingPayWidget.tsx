@@ -22,7 +22,7 @@ export function LandingPayWidget() {
   };
 
   return (
-    <section className="section biz pay-widget-section" id="pay-widget">
+    <section className="section sec biz pay-widget-section" id="pay-widget">
       <div className="wrap">
         <div className="section-num" data-reveal>
           07 · {payWidgetSection.subtitle}

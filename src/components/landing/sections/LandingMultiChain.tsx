@@ -7,7 +7,7 @@ import { DeferredChainCarousel } from "../DeferredChainCarousel";
 export function LandingMultiChain() {
   const { crossChain } = useLandingContent();
   return (
-    <section className="section cross-chain" id="chains">
+    <section className="section sec cross-chain" id="chains">
       <div className="wrap">
         <div className="section-num" data-reveal>
           Cross-chain · {crossChain.subtitle}

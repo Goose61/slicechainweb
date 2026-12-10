@@ -96,9 +96,16 @@ export async function apiFetch<T = unknown>(
       ? err.details.map((d: { msg?: string }) => d.msg).filter(Boolean).join("; ")
       : "";
     const message = detailMsgs || err.message || err.error || `Request failed: ${res.status}`;
-    const error = new Error(message) as Error & { status?: number; code?: string };
+    const error = new Error(message) as Error & {
+      status?: number;
+      code?: string;
+      onboardingUrl?: string;
+    };
     error.status = res.status;
     error.code = typeof err.code === "string" ? err.code : undefined;
+    if (typeof err.onboardingUrl === "string") {
+      error.onboardingUrl = err.onboardingUrl;
+    }
     throw error;
   }
 
@@ -145,7 +152,24 @@ export const businessApi = {
     }>("/business/demo-login", { method: "POST" }),
 
   getProfile: (token: string) =>
-    apiFetch<{ business: BusinessProfile; fiatSettlement?: FiatSettlementConfig }>("/business/profile", { token }),
+    apiFetch<{
+      business: BusinessProfile;
+      fiatSettlement?: FiatSettlementConfig;
+      settlementWallets?: SettlementWalletProfile;
+    }>("/business/profile", { token }),
+
+  updateSettlementWallets: (
+    token: string,
+    data: { solanaWalletAddress?: string | null; evmWalletAddress?: string | null }
+  ) =>
+    apiFetch<{ success: boolean; settlementWallets: SettlementWalletProfile }>(
+      "/business/settlement-wallets",
+      {
+        method: "PUT",
+        token,
+        body: JSON.stringify(data),
+      }
+    ),
 
   getTransactions: (token: string) =>
     apiFetch<{ transactions: Transaction[] }>("/business/transactions", { token }),
@@ -266,14 +290,45 @@ export const employeeApi = {
       body: JSON.stringify({ email }),
     }),
 
-  register: (data: Record<string, unknown>) =>
+  getRegisterRequirements: (businessId: string) =>
+    apiFetch<{
+      success: boolean;
+      businessName: string;
+      solanaWalletRequired: boolean;
+      evmWalletRequired: boolean;
+      evmSettlementEnabled: boolean;
+    }>(`/employee/register-requirements?businessId=${encodeURIComponent(businessId)}`),
+
+  register: (data: {
+    fullName: string;
+    email: string;
+    password: string;
+    businessId: string;
+    walletAddress: string;
+    evmAddress?: string;
+  }) =>
     apiFetch("/employee/register", {
       method: "POST",
       body: JSON.stringify(data),
     }),
 
+  updateCommissionWallet: (token: string, evmAddress: string) =>
+    apiFetch<{ success: boolean; commissionWallets: EmployeeCommissionWalletProfile }>(
+      "/employee/commission-wallet",
+      {
+        method: "PUT",
+        token,
+        body: JSON.stringify({ evmAddress }),
+      }
+    ),
+
   getMe: (token: string) =>
-    apiFetch<{ employee: Employee; business: BusinessProfile; weeklyCommission: WeeklyCommission }>("/employee/me", { token }),
+    apiFetch<{
+      employee: Employee;
+      business: BusinessProfile;
+      weeklyCommission: WeeklyCommission;
+      commissionWallets?: EmployeeCommissionWalletProfile;
+    }>("/employee/me", { token }),
 
   getBusinessForQR: (token: string) =>
     apiFetch<{ success: boolean; businessId: string; businessName: string; businessWallet: string }>("/employee/business-for-qr", { token }),
@@ -396,6 +451,18 @@ export const adminApi = {
   removeFoundingMerchant: (token: string, leadId: string, actionPassword: string) =>
     apiFetch<{ removed: boolean; message: string }>(`/admin/founding-merchants/${leadId}`, {
       method: "DELETE",
+      token,
+      body: JSON.stringify({ actionPassword }),
+    }),
+
+  repairFoundingOnboarding: (token: string, leadId: string, actionPassword: string) =>
+    apiFetch<{
+      lead: FoundingMerchantLead;
+      linkedBusiness: boolean;
+      onboardingUrl: string | null;
+      alreadyComplete: boolean;
+    }>(`/admin/founding-merchants/${leadId}/repair-onboarding`, {
+      method: "POST",
       token,
       body: JSON.stringify({ actionPassword }),
     }),
@@ -548,6 +615,15 @@ export const pajApi = {
 };
 
 // --- Types ---
+export interface SettlementWalletProfile {
+  solanaWalletAddress: string | null;
+  evmWalletAddress: string | null;
+  dualSettlement: boolean;
+  needsEvmWallet: boolean;
+  needsSolanaWallet: boolean;
+  preferredSameChainChains: string[];
+}
+
 export interface BusinessProfile {
   _id: string;
   businessName: string;
@@ -557,6 +633,7 @@ export interface BusinessProfile {
   contact?: { email?: string; phone?: string };
   settings?: { emailNotifications?: boolean };
   fiatSettlement?: FiatSettlementConfig;
+  settlementWallets?: SettlementWalletProfile;
 }
 
 export interface FiatSettlementConfig {
@@ -652,12 +729,20 @@ export interface VaultTotal {
   participatingBusinesses: number;
 }
 
+export interface EmployeeCommissionWalletProfile {
+  solanaCommissionAddress: string | null;
+  evmCommissionAddress: string | null;
+  merchantAcceptsEvmCommissions: boolean;
+  needsEvmCommissionWallet: boolean;
+  evmSettlementEnabled: boolean;
+}
+
 export interface Employee {
   _id: string;
   employeeId: string;
   fullName: string;
   email: string;
-  wallet?: { usdcAddress?: string; solanaAddress?: string };
+  wallet?: { usdcAddress?: string; solanaAddress?: string; evmAddress?: string };
 }
 
 export interface EmployeeCommission {
@@ -838,6 +923,7 @@ export interface FoundingMerchantLead {
   source?: string;
   userId?: string;
   businessId?: string;
+  onboardingStep?: string;
   onboardingCompletedAt?: string;
   lastFollowUpEmailSentAt?: string;
   lastFollowUpEmailType?: FoundingMerchantFollowUpVariant;
@@ -1163,6 +1249,14 @@ export interface FoundingMerchantSignupData {
   turnstileToken?: string;
 }
 
+type OnboardingAddressFields = {
+  street?: string;
+  city?: string;
+  state?: string;
+  zipCode?: string;
+  country?: string;
+};
+
 export interface FoundingMerchantOnboardingPrefill {
   success: boolean;
   email: string;
@@ -1176,6 +1270,16 @@ export interface FoundingMerchantOnboardingPrefill {
   country: string;
   hasAccount: boolean;
   onboardingCompleted: boolean;
+  onboardingStep?: string;
+  kycDraft?: {
+    taxId?: string;
+    solanaWallet?: string;
+    evmWallet?: string;
+    staffCount?: number;
+    preferredCurrency?: string;
+    registeredAddress?: OnboardingAddressFields;
+    billingAddress?: OnboardingAddressFields;
+  } | null;
 }
 
 export interface FoundingMerchantKycPayload {
@@ -1189,6 +1293,7 @@ export interface FoundingMerchantKycPayload {
   state: string;
   taxId: string;
   solanaWallet: string;
+  evmWallet: string;
   staffCount: number;
   registeredAddress: {
     street: string;
@@ -1252,6 +1357,41 @@ export const foundingMerchantApi = {
       token: authToken,
       body: JSON.stringify(data),
     }),
+
+  resumeOnboarding: (email: string, password: string, turnstileToken?: string) =>
+    apiFetch<{
+      success: boolean;
+      token: string | null;
+      onboardingToken: string;
+      onboardingUrl: string;
+      step: "password" | "kyc";
+      prefill: FoundingMerchantOnboardingPrefill;
+    }>("/founding-merchant/onboarding/resume", {
+      method: "POST",
+      body: JSON.stringify({ email, password, turnstileToken }),
+    }),
+
+  saveOnboardingDraft: (
+    authToken: string,
+    data: {
+      token: string;
+      taxId?: string;
+      solanaWallet?: string;
+      evmWallet?: string;
+      staffCount?: number;
+      preferredCurrency?: string;
+      registeredAddress?: OnboardingAddressFields;
+      billingAddress?: OnboardingAddressFields;
+    }
+  ) =>
+    apiFetch<{ success: boolean; kycDraft: FoundingMerchantOnboardingPrefill["kycDraft"] }>(
+      "/founding-merchant/onboarding/draft",
+      {
+        method: "PATCH",
+        token: authToken,
+        body: JSON.stringify(data),
+      }
+    ),
 };
 
 export type CaseStudyBriefType = "beyond_the_swipe" | "green_initiative";

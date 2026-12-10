@@ -63,6 +63,9 @@ export const galleryImageSrcs = [
   `${A}/steve.jpg`,
   `${A}/xeus.jpg`,
   `${A}/stablecon.jpg`,
+  `${A}/blockchain_conf.jpg`,
+  `${A}/slicepay_showcase.jpg`,
+  `${A}/stablecoin_summit.jpg`,
   `${A}/pizza/campaign-gallery/photo_2026-07-30_22-02-38.jpg`,
 ] as const;
 

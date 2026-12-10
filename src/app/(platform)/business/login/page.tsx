@@ -68,7 +68,13 @@ export default function BusinessLoginPage() {
       router.push("/business/dashboard");
     } catch (err: unknown) {
       resetToken();
-      toast.error(err instanceof Error ? err.message : "Login failed. Check your credentials.");
+      const apiErr = err as Error & { code?: string; onboardingUrl?: string };
+      if (apiErr.code === "ONBOARDING_INCOMPLETE" && apiErr.onboardingUrl) {
+        toast.message("Finish setting up your business to sign in.");
+        window.location.href = apiErr.onboardingUrl;
+        return;
+      }
+      toast.error(apiErr.message || "Login failed. Check your credentials.");
     } finally {
       setLoading(false);
     }

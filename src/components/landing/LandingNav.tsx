@@ -30,11 +30,32 @@ export function LandingNav() {
 
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState("");
   const [registerHref, setRegisterHref] = useState(buildFoundingSignupHref(undefined, locale));
   const demoHref = appUrl(businessDemoPath);
   const portalHref = appUrl(portalPath);
 
   useLandingHeaderOffset();
+
+  useEffect(() => {
+    const sectionIds = navLinks.map((l) => l.href.replace(/^#/, "")).filter(Boolean);
+    const elements = sectionIds
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el != null);
+    if (!elements.length) return;
+
+    const obs = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]?.target.id) setActiveSection(visible[0].target.id);
+      },
+      { rootMargin: "-40% 0px -50% 0px", threshold: [0, 0.15, 0.35] }
+    );
+    elements.forEach((el) => obs.observe(el));
+    return () => obs.disconnect();
+  }, [navLinks]);
 
   useEffect(() => {
     setRegisterHref(buildFoundingSignupHref(undefined, locale));
@@ -91,10 +112,10 @@ export function LandingNav() {
   return (
     <>
       <header
-        className={`landing-header sticky-top${scrolled ? " is-scrolled" : ""}`}
+        className={`landing-header hd sticky-top${scrolled ? " is-scrolled sc" : ""}`}
         id="landing-header"
       >
-        <div className="fm-announce" role="region" aria-label="Founding Merchant Program">
+        <div className="fm-announce ban" role="region" aria-label="Founding Merchant Program">
           <p className="fm-announce-text">
             <span className="fm-announce-full">{stickyAnnouncement.full}</span>
             <span className="fm-announce-short">{stickyAnnouncement.short}</span>
@@ -169,6 +190,24 @@ export function LandingNav() {
             </div>
           </div>
         </nav>
+        <nav className="nav-sub sub" aria-label="Sections">
+          <div className="nav-sub-inner">
+            {navLinks.map((link) => {
+              const id = link.href.replace(/^#/, "");
+              return (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  className={activeSection === id ? "on" : undefined}
+                  onClick={closeMenu}
+                >
+                  <b>{link.num}</b>
+                  {link.label}
+                </a>
+              );
+            })}
+          </div>
+        </nav>
       </header>
 
       <div
@@ -192,15 +231,7 @@ export function LandingNav() {
             <span className="nav-drawer-close-icon" aria-hidden="true">×</span>
           </button>
         </div>
-        <nav className="nav-drawer-links">
-          {navLinks.map((link) => (
-            <a key={link.href} href={link.href} className="link" onClick={closeMenu}>
-              <span className="num">{link.num}</span>
-              {link.label}
-            </a>
-          ))}
-        </nav>
-        <div className="nav-drawer-actions">
+        <div className="nav-drawer-actions nav-drawer-actions-top">
           <LanguageSwitcher variant="drawer" />
           <a
             href={caseStudiesPath}
@@ -238,6 +269,14 @@ export function LandingNav() {
             Contact <span className="arrow">→</span>
           </ContactLink>
         </div>
+        <nav className="nav-drawer-links">
+          {navLinks.map((link) => (
+            <a key={link.href} href={link.href} className="link" onClick={closeMenu}>
+              <span className="num">{link.num}</span>
+              {link.label}
+            </a>
+          ))}
+        </nav>
       </aside>
     </>
   );

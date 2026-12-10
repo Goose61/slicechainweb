@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import { useLandingWaves } from "./useLandingWaves";
 
 function getStickyHeaderOffset() {
   const header = document.getElementById("landing-header");
@@ -35,9 +36,13 @@ function sectionIdFromHref(href: string) {
 }
 
 export function useLandingEffects() {
+  const [landingRoot, setLandingRoot] = useState<Element | null>(null);
+  useLandingWaves(landingRoot);
+
   useEffect(() => {
     const root = document.querySelector("[data-landing-root]");
     if (!root) return;
+    setLandingRoot(root);
 
     const revealObs = new IntersectionObserver(
       (entries) => {
@@ -119,6 +124,18 @@ export function useLandingEffects() {
     scrollToHash();
     window.addEventListener("hashchange", scrollToHash);
 
+    const onPointerMove = (e: Event) => {
+      if (!(e instanceof PointerEvent)) return;
+      const target = e.target;
+      if (!(target instanceof Element)) return;
+      const card = target.closest(".lift");
+      if (!card || !(card instanceof HTMLElement)) return;
+      const r = card.getBoundingClientRect();
+      card.style.setProperty("--mx", `${e.clientX - r.left}px`);
+      card.style.setProperty("--my", `${e.clientY - r.top}px`);
+    };
+    root.addEventListener("pointermove", onPointerMove, { passive: true });
+
     return () => {
       revealObs.disconnect();
       revealMut.disconnect();
@@ -126,6 +143,7 @@ export function useLandingEffects() {
       headlineSlot?.removeEventListener("touchstart", onTouchStart as EventListener);
       headlineSlot?.removeEventListener("touchend", onTouchEnd as EventListener);
       root.removeEventListener("click", onAnchorClick);
+      root.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("hashchange", scrollToHash);
     };
   }, []);

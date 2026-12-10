@@ -97,11 +97,12 @@ export function LandingFoundingMerchant() {
 
   return (
     <>
-      <section className="fm-hero" id="home">
+      <section className="fm-hero hero dk wv" id="home">
         <div
-          className="fm-hero-bg"
+          className="fm-hero-bg hbg"
           style={{ backgroundImage: `url(${foundingMerchantHeroImage})` }}
-          aria-hidden="true"
+          role="img"
+          aria-label=""
         />
         <div className="fm-hero-inner wrap">
           <div className="fm-hero-grid">
@@ -115,7 +116,7 @@ export function LandingFoundingMerchant() {
                 {foundingMerchant.eyebrow}
               </div>
               <h1
-                className="display fm-title"
+                className="h1 fm-title"
                 dangerouslySetInnerHTML={{ __html: foundingMerchant.titleHtml }}
               />
               <p className="fm-subhead">
@@ -125,14 +126,25 @@ export function LandingFoundingMerchant() {
                 {foundingMerchant.copy}
               </p>
 
-              <aside className="fm-gateway-callout" aria-label="Online checkout gateway">
-                <span className="fm-gateway-eyebrow">{heroOnlineGateway.eyebrow}</span>
-                <p className="fm-gateway-title">{heroOnlineGateway.title}</p>
-                <p className="fm-gateway-body">{heroOnlineGateway.body}</p>
-                <a href={heroOnlineGateway.href} className="btn btn-ghost fm-gateway-cta">
-                  {heroOnlineGateway.cta} <span className="arrow">→</span>
-                </a>
-              </aside>
+              <a className="fm-gateway-callout gw" href={heroOnlineGateway.href} aria-label="Online checkout gateway">
+                <span
+                  className="pill"
+                  style={{
+                    background: "var(--sky)",
+                    color: "var(--navy)",
+                    font: "600 11px Inter",
+                    letterSpacing: ".1em",
+                    textTransform: "uppercase",
+                  }}
+                >
+                  {heroOnlineGateway.eyebrow}
+                </span>
+                <span style={{ fontWeight: 600, color: "#fff" }}>{heroOnlineGateway.title}</span>
+                <span style={{ fontSize: 14, color: "#D5DCEE" }}>{heroOnlineGateway.body}</span>
+                <span style={{ marginLeft: "auto", color: "var(--sky)" }}>
+                  {heroOnlineGateway.cta} →
+                </span>
+              </a>
 
               <div className="fm-actions">
                 <button
@@ -147,7 +159,7 @@ export function LandingFoundingMerchant() {
                 </button>
               </div>
 
-              <ul className="fm-risk-reducers">
+              <ul className="fm-risk-reducers chk">
                 {foundingMerchant.riskReducers.map((item) => (
                   <li key={item}>
                     <span className="fm-risk-check" aria-hidden="true">✓</span>
@@ -168,14 +180,6 @@ export function LandingFoundingMerchant() {
             <LandingBeyondPromo />
           </div>
 
-          {remainingSpots !== null && (
-            <FoundingSpotsBanner
-              remainingSpots={remainingSpots}
-              maxSpots={foundingMerchant.maxSpots}
-              claimedSpots={claimedSpots}
-            />
-          )}
-
           <div className="fm-benefits wrap-inner">
             <div className="fm-benefits-head">
               <span className="eyebrow">Founding Merchant Program</span>
@@ -190,6 +194,16 @@ export function LandingFoundingMerchant() {
           </div>
         </div>
       </section>
+
+      {remainingSpots !== null && (
+        <section className="ov" aria-label="Founding Merchant spots">
+          <FoundingSpotsBanner
+            remainingSpots={remainingSpots}
+            maxSpots={foundingMerchant.maxSpots}
+            claimedSpots={claimedSpots}
+          />
+        </section>
+      )}
 
       <FoundingMerchantSignupModal
         open={signupOpen}

@@ -45,7 +45,8 @@ type PendingAction =
   | { type: "decline"; lead: FoundingMerchantLead }
   | { type: "contacted"; lead: FoundingMerchantLead }
   | { type: "onboarded"; lead: FoundingMerchantLead }
-  | { type: "remove"; lead: FoundingMerchantLead };
+  | { type: "remove"; lead: FoundingMerchantLead }
+  | { type: "repair"; lead: FoundingMerchantLead };
 
 const STATUS_LABELS: Record<string, string> = {
   pending_verification: "Pending email confirmation",
@@ -54,6 +55,11 @@ const STATUS_LABELS: Record<string, string> = {
   contacted: "Contacted",
   onboarded: "Onboarded",
   declined: "Declined",
+};
+
+const LIST_STATUS_FILTERS: Record<string, string> = {
+  ...STATUS_LABELS,
+  onboarding_incomplete: "Onboarding incomplete",
 };
 
 function isApprovedStatus(status: string) {
@@ -120,7 +126,23 @@ export function FoundingMerchantTab({ token }: FoundingMerchantTabProps) {
 
     setActionSubmitting(true);
     try {
-      if (pendingAction.type === "remove") {
+      if (pendingAction.type === "repair") {
+        const result = await adminApi.repairFoundingOnboarding(
+          token,
+          pendingAction.lead._id,
+          actionPassword
+        );
+        if (result.alreadyComplete) {
+          toast.success(`${pendingAction.lead.businessName} onboarding is already complete`);
+        } else if (result.onboardingUrl) {
+          toast.success(
+            result.linkedBusiness
+              ? "Linked orphan business record. Resume URL refreshed."
+              : "Resume link refreshed — share onboarding URL with merchant"
+          );
+          void navigator.clipboard?.writeText(result.onboardingUrl);
+        }
+      } else if (pendingAction.type === "remove") {
         await adminApi.removeFoundingMerchant(token, pendingAction.lead._id, actionPassword);
         toast.success(`${pendingAction.lead.businessName} removed`);
       } else {
@@ -203,6 +225,11 @@ export function FoundingMerchantTab({ token }: FoundingMerchantTabProps) {
           confirmLabel: "Remove",
           destructive: true,
         },
+        repair: {
+          title: "Repair onboarding",
+          description: `Link any orphan business record and refresh the resume URL for ${pendingAction.lead.businessName}? The URL will be copied to your clipboard.`,
+          confirmLabel: "Repair onboarding",
+        },
       }[pendingAction.type]
     : null;
 
@@ -272,7 +299,7 @@ export function FoundingMerchantTab({ token }: FoundingMerchantTabProps) {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="all">All statuses</SelectItem>
-            {Object.entries(STATUS_LABELS).map(([value, label]) => (
+            {Object.entries(LIST_STATUS_FILTERS).map(([value, label]) => (
               <SelectItem key={value} value={value}>{label}</SelectItem>
             ))}
           </SelectContent>
@@ -408,8 +435,22 @@ export function FoundingMerchantTab({ token }: FoundingMerchantTabProps) {
                 <div><span className="text-muted-foreground">Compared fee:</span> {selectedLead.traditionalFeeRate != null ? `${(selectedLead.traditionalFeeRate * 100).toFixed(1)}%` : "-"}</div>
                 <div><span className="text-muted-foreground">Applied:</span> {new Date(selectedLead.createdAt).toLocaleString()}</div>
                 <div><span className="text-muted-foreground">Source:</span> {selectedLead.source || "-"}</div>
+                {selectedLead.onboardingStep ? (
+                  <div><span className="text-muted-foreground">Onboarding step:</span> {selectedLead.onboardingStep}</div>
+                ) : null}
                 {selectedLead.businessId ? (
                   <div><span className="text-muted-foreground">Business linked:</span> Yes</div>
+                ) : null}
+                {selectedLead.userId && !selectedLead.businessId ? (
+                  <div className="sm:col-span-2">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setPendingAction({ type: "repair", lead: selectedLead })}
+                    >
+                      Repair onboarding / copy resume link
+                    </Button>
+                  </div>
                 ) : null}
                 {selectedLead.lastFollowUpEmailSentAt ? (
                   <div className="sm:col-span-2">

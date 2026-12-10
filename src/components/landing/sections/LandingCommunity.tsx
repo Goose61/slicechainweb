@@ -11,7 +11,7 @@ export function LandingCommunity() {
 
   return (
     <>
-      <section className="crew" id="community">
+      <section className="crew sec band-tinted" id="community">
         <div className="wrap">
           <div className="section-num" data-reveal>
             11 · Get Started

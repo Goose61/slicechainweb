@@ -6,7 +6,7 @@ import { useLandingContent } from "../LandingLocaleContext";
 export function LandingRoadmap() {
   const { roadmap } = useLandingContent();
   return (
-    <section className="section plan" id="plan">
+    <section className="section sec plan dk wv" id="plan">
       <div className="wrap">
         <div className="section-head">
           <div>

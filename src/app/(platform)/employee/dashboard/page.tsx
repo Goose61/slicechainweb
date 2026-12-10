@@ -2,7 +2,23 @@
 
 import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
-import { employeeApi, formatCurrency, type Employee, type WeeklyCommission } from "@/lib/api";
+import {
+  employeeApi,
+  formatCurrency,
+  type Employee,
+  type WeeklyCommission,
+  type EmployeeCommissionWalletProfile,
+} from "@/lib/api";
+import { EmployeeWalletSetupGuide } from "@/components/employee/EmployeeWalletSetupGuide";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -20,6 +36,10 @@ export default function EmployeeDashboard() {
   const [weekly, setWeekly] = useState<WeeklyCommission | null>(null);
   const [loading, setLoading] = useState(true);
   const [qrLoading, setQrLoading] = useState(false);
+  const [commissionWallets, setCommissionWallets] = useState<EmployeeCommissionWalletProfile | null>(null);
+  const [evmPromptOpen, setEvmPromptOpen] = useState(false);
+  const [evmDraft, setEvmDraft] = useState("");
+  const [savingEvm, setSavingEvm] = useState(false);
 
   useEffect(() => {
     const t = localStorage.getItem("employeeToken") || sessionStorage.getItem("employeeToken");
@@ -34,6 +54,26 @@ export default function EmployeeDashboard() {
       setEmployee(data.employee);
       setBusiness(data.business as typeof business);
       setWeekly(data.weeklyCommission);
+      const wallets =
+        data.commissionWallets ||
+        (data.employee.wallet
+          ? {
+              solanaCommissionAddress:
+                data.employee.wallet.solanaAddress || data.employee.wallet.usdcAddress || null,
+              evmCommissionAddress: data.employee.wallet.evmAddress || null,
+              merchantAcceptsEvmCommissions: false,
+              needsEvmCommissionWallet: false,
+              evmSettlementEnabled: false,
+            }
+          : null);
+      setCommissionWallets(wallets);
+      setEvmDraft(wallets?.evmCommissionAddress || data.employee.wallet?.evmAddress || "");
+      if (
+        wallets?.needsEvmCommissionWallet &&
+        !sessionStorage.getItem("slicepay_employee_evm_prompt_dismissed")
+      ) {
+        setEvmPromptOpen(true);
+      }
       // Cache for QR generator
       if (data.employee.employeeId) localStorage.setItem("employeeId", data.employee.employeeId);
       if (data.employee.fullName) localStorage.setItem("employeeFullName", data.employee.fullName);
@@ -52,6 +92,27 @@ export default function EmployeeDashboard() {
   useEffect(() => {
     if (token) loadData(token);
   }, [token, loadData]);
+
+  async function saveEvmCommissionWallet(address?: string) {
+    if (!token) return;
+    const evm = (address ?? evmDraft).trim();
+    if (!/^0x[a-fA-F0-9]{40}$/.test(evm)) {
+      toast.error("Enter a valid 0x wallet address.");
+      return;
+    }
+    setSavingEvm(true);
+    try {
+      const res = await employeeApi.updateCommissionWallet(token, evm);
+      setCommissionWallets(res.commissionWallets);
+      setEvmPromptOpen(false);
+      sessionStorage.setItem("slicepay_employee_evm_prompt_dismissed", "1");
+      toast.success("Avalanche commission wallet saved.");
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Failed to save wallet");
+    } finally {
+      setSavingEvm(false);
+    }
+  }
 
   async function openQRGenerator() {
     if (!token) return;
@@ -198,13 +259,83 @@ export default function EmployeeDashboard() {
 
         {/* Info Card */}
         <Card className="bg-muted/50">
-          <CardContent className="pt-4 pb-4 text-sm space-y-2 text-muted-foreground">
-            <p className="font-medium text-foreground">How commissions work</p>
-            <p>You earn <strong className="text-foreground">0.3% commission</strong> on every payment you facilitate.</p>
-            <p>Commissions are paid weekly directly to your Solana wallet address.</p>
+          <CardContent className="pt-4 pb-4 text-sm space-y-3 text-muted-foreground">
+            <p className="font-medium text-foreground">Commission wallets</p>
+            <p>
+              You earn <strong className="text-foreground">0.3%</strong> on POS payments you facilitate.
+              Solana checkouts pay to your Solana address; Avalanche USDC checkouts pay to your 0x address.
+            </p>
+            <div className="space-y-1">
+              <p className="text-xs uppercase tracking-wide text-foreground/70">Solana</p>
+              <p className="font-mono text-xs break-all text-foreground">
+                {commissionWallets?.solanaCommissionAddress || employee?.wallet?.solanaAddress || "Not set"}
+              </p>
+            </div>
+            <div className="space-y-2">
+              <p className="text-xs uppercase tracking-wide text-foreground/70">Ethereum (0x) — Avalanche</p>
+              <Input
+                value={evmDraft}
+                onChange={(e) => setEvmDraft(e.target.value)}
+                placeholder="0x…"
+                className="font-mono text-sm"
+                spellCheck={false}
+              />
+              {commissionWallets?.needsEvmCommissionWallet ? (
+                <p className="text-xs text-amber-700">Required for Avalanche POS commissions at this store.</p>
+              ) : commissionWallets?.evmCommissionAddress ? (
+                <p className="text-xs text-green-700">Avalanche commission wallet on file.</p>
+              ) : null}
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                disabled={savingEvm}
+                onClick={() => saveEvmCommissionWallet()}
+              >
+                {savingEvm ? <Loader2 className="w-4 h-4 animate-spin" /> : "Save 0x commission wallet"}
+              </Button>
+            </div>
           </CardContent>
         </Card>
       </div>
+
+      <Dialog open={evmPromptOpen} onOpenChange={setEvmPromptOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Add your Avalanche commission wallet</DialogTitle>
+            <DialogDescription>
+              Your employer accepts Avalanche USDC. Without a 0x wallet, your 0.3% POS commission cannot be paid on those sales.
+            </DialogDescription>
+          </DialogHeader>
+          <EmployeeWalletSetupGuide />
+          <div className="space-y-2">
+            <Label htmlFor="emp-evm-wallet">Ethereum (0x) address</Label>
+            <Input
+              id="emp-evm-wallet"
+              value={evmDraft}
+              onChange={(e) => setEvmDraft(e.target.value)}
+              placeholder="0x…"
+              className="font-mono text-sm"
+              spellCheck={false}
+            />
+          </div>
+          <div className="flex gap-2 pt-2">
+            <Button className="flex-1" onClick={() => saveEvmCommissionWallet()} disabled={savingEvm}>
+              {savingEvm ? <Loader2 className="w-4 h-4 animate-spin" /> : "Save & continue"}
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => {
+                sessionStorage.setItem("slicepay_employee_evm_prompt_dismissed", "1");
+                setEvmPromptOpen(false);
+              }}
+            >
+              Later
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
       <ClientErrorLogger source="employee-dashboard" />
     </div>
   );

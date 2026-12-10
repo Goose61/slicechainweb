@@ -13,15 +13,18 @@ const CampaignGallery = dynamic(
 function GalleryPlaceholder() {
   const { gallery } = useLandingContent();
   return (
-    <section className="section memes gallery-section" id="gallery" aria-hidden="true">
+    <section className="section sec gallery-section" id="gallery" aria-hidden="true" style={{ paddingTop: 0 }}>
       <div className="wrap">
-        <div className="section-num">09 · {gallery.subtitle}</div>
-        <div className="memes-head">
-          <h2>
-            <span className="stroked">{gallery.title}</span>
-          </h2>
+        <div className="gallery-head">
+          <div>
+            <p className="eyebrow">09 · {gallery.subtitle}</p>
+            <h2 className="h2">
+              Campaign <em>Gallery</em>
+            </h2>
+            <p className="gallery-kicker">{gallery.title}</p>
+          </div>
         </div>
-        <div className="campaign-slideshow-stage" style={{ minHeight: "min(50vh, 380px)" }} />
+        <div className="gallery-car" style={{ minHeight: "clamp(320px, 42vw, 480px)" }} />
       </div>
     </section>
   );

@@ -6,7 +6,7 @@ import { useLandingContent } from "../LandingLocaleContext";
 export function LandingTeam() {
   const { team, social } = useLandingContent();
   return (
-    <section className="section team" id="team">
+    <section className="section sec team" id="team">
       <div className="wrap">
         <div className="section-num" data-reveal>
           04 · {team.subtitle}
