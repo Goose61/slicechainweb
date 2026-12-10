@@ -12,7 +12,7 @@ import {
   type Transaction,
   type EmployeeCommission,
 } from "@/lib/api";
-import { homeUrl } from "@/lib/siteUrl";
+import { homeUrl, marketingUrl } from "@/lib/siteUrl";
 import { buildQrTerminalUrl } from "@/lib/qrTerminalUrl";
 import { businessSignupPath } from "@/content/landing-content";
 import { toast } from "sonner";
@@ -35,7 +35,7 @@ import {
 import {
   Pizza, LayoutDashboard, Receipt, Users, QrCode, Settings,
   LogOut, RefreshCw, Download, Eye, Wallet, DollarSign, Copy,
-  Building2, ExternalLink, Loader2, AlertTriangle, Globe, BarChart3,
+  Building2, ExternalLink, Loader2, AlertTriangle, Globe, BarChart3, LifeBuoy,
 } from "lucide-react";
 import { ClientErrorLogger } from "@/components/client-error-logger";
 import { PajSettlementPanel } from "@/components/business/PajSettlementPanel";
@@ -107,7 +107,17 @@ export default function BusinessDashboard() {
   const [evmWalletPromptOpen, setEvmWalletPromptOpen] = useState(false);
   const [evmPromptDraft, setEvmPromptDraft] = useState("");
   const [savingEvmWallet, setSavingEvmWallet] = useState(false);
+  const [evmWalletConfirmOpen, setEvmWalletConfirmOpen] = useState(false);
+  const [evmWalletConfirmDraft, setEvmWalletConfirmDraft] = useState("");
   const [savingSettings, setSavingSettings] = useState(false);
+
+  const evmWalletLocked = Boolean(
+    settlementWallets?.evmWalletLocked ?? settlementWallets?.evmWalletAddress
+  );
+  const solanaWalletLocked = Boolean(
+    settlementWallets?.solanaWalletLocked ?? settlementWallets?.solanaWalletAddress
+  );
+  const supportContactUrl = marketingUrl("/contact/");
   const [employeesLoading, setEmployeesLoading] = useState(false);
   const [activeTab, setActiveTab] = useState("overview");
   const [gatewayTestAmount, setGatewayTestAmount] = useState("25.00");
@@ -220,10 +230,28 @@ export default function BusinessDashboard() {
     if (token && activeTab === "employees") loadEmployees();
   }, [token, activeTab, loadEmployees]);
 
+  function requestEvmWalletSave(evmDraft?: string) {
+    if (evmWalletLocked) {
+      toast.info("Your settlement wallet is locked. Contact support to change it.");
+      return;
+    }
+    const evm = (evmDraft ?? settingsForm.evmWalletAddress).trim();
+    if (!/^0x[a-fA-F0-9]{40}$/.test(evm)) {
+      toast.error("Enter a valid 0x wallet address.");
+      return;
+    }
+    setEvmWalletConfirmDraft(evm);
+    setEvmWalletConfirmOpen(true);
+  }
+
   async function saveSettlementWallets(evmOnly?: string) {
     if (!token) return;
     if (demoMode) {
       toast.info("Demo mode: wallet changes are not saved.");
+      return;
+    }
+    if (evmWalletLocked) {
+      toast.info("Your settlement wallet is locked. Contact support to change it.");
       return;
     }
     const evm = (evmOnly ?? settingsForm.evmWalletAddress).trim();
@@ -828,7 +856,15 @@ export default function BusinessDashboard() {
                       placeholder="Not configured"
                       className="font-mono text-sm bg-muted cursor-not-allowed"
                     />
-                    <p className="text-xs text-muted-foreground">Contact support to change your Solana address.</p>
+                    {solanaWalletLocked ? (
+                      <p className="text-xs text-muted-foreground">
+                        Solana payout wallet is locked after onboarding.
+                      </p>
+                    ) : (
+                      <p className="text-xs text-muted-foreground">
+                        Set during onboarding. Contact support if you need help.
+                      </p>
+                    )}
                   </div>
                   <div className="space-y-2">
                     <Label>Ethereum (0x) payout wallet on Avalanche (USDC)</Label>
@@ -836,23 +872,48 @@ export default function BusinessDashboard() {
                       value={settingsForm.evmWalletAddress}
                       onChange={(e) => setSettingsForm((p) => ({ ...p, evmWalletAddress: e.target.value }))}
                       placeholder="0x…"
-                      className="font-mono text-sm"
+                      className={`font-mono text-sm ${evmWalletLocked ? "bg-muted cursor-not-allowed" : ""}`}
                       spellCheck={false}
                       autoComplete="off"
-                      disabled={demoMode}
+                      readOnly={evmWalletLocked}
+                      disabled={demoMode || evmWalletLocked}
                     />
-                    {settlementWallets?.dualSettlement ? (
-                      <p className="text-xs text-green-700">Dual settlement active: Solana and Avalanche checkouts pay out on-chain with no bridge.</p>
+                    {evmWalletLocked ? (
+                      <p className="text-xs text-muted-foreground">
+                        Avalanche (0x) payout wallet is locked. Contact support to change it.
+                      </p>
+                    ) : null}
+                    {(settlementWallets?.bothWalletsConfigured || settlementWallets?.dualSettlement) ? (
+                      <p className="text-xs text-green-700">
+                        Solana payments pay to your Solana wallet; EVM payments settle on Avalanche to your 0x wallet. Other rails (e.g. Lightning, Tron) use the platform&apos;s cheapest bridge path.
+                      </p>
                     ) : settlementWallets?.needsEvmWallet ? (
-                      <p className="text-xs text-amber-700">Add your 0x wallet to receive Avalanche USDC payments.</p>
+                      <p className="text-xs text-amber-700">Add your 0x wallet — required with your Solana wallet for all merchants.</p>
+                    ) : settlementWallets?.needsSolanaWallet ? (
+                      <p className="text-xs text-amber-700">Add your Solana wallet — required with your 0x wallet for all merchants.</p>
                     ) : null}
                   </div>
                 </div>
-                {!demoMode && (
+                {(evmWalletLocked || solanaWalletLocked) && !demoMode ? (
+                  <div className="rounded-lg border border-border bg-muted/40 p-4 space-y-3">
+                    <p className="text-sm text-muted-foreground">
+                      Settlement wallets and other verified account details are locked for security. To request a
+                      change, contact SlicePay support with your business name and registered email.
+                    </p>
+                    <Button variant="outline" asChild>
+                      <a href={supportContactUrl} target="_blank" rel="noopener noreferrer">
+                        <LifeBuoy className="w-4 h-4 mr-2" />
+                        Contact support
+                        <ExternalLink className="w-3.5 h-3.5 ml-2 opacity-70" />
+                      </a>
+                    </Button>
+                  </div>
+                ) : null}
+                {!demoMode && !evmWalletLocked && (
                   <Button
                     type="button"
                     variant="secondary"
-                    onClick={() => saveSettlementWallets()}
+                    onClick={() => requestEvmWalletSave()}
                     disabled={savingEvmWallet}
                   >
                     {savingEvmWallet ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Saving wallet…</> : "Save settlement wallet"}
@@ -877,6 +938,36 @@ export default function BusinessDashboard() {
         </Tabs>
       </div>
 
+      <Dialog open={evmWalletConfirmOpen} onOpenChange={setEvmWalletConfirmOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Confirm your Avalanche payout wallet</DialogTitle>
+            <DialogDescription>
+              USDC from Avalanche and other EVM checkouts will be sent to this address. It cannot be changed later
+              without contacting support. Make sure this is the 0x wallet you control (e.g. MetaMask on Avalanche).
+            </DialogDescription>
+          </DialogHeader>
+          <div className="rounded-md border bg-muted/50 p-3 font-mono text-sm break-all">
+            {evmWalletConfirmDraft}
+          </div>
+          <div className="flex gap-2 pt-2">
+            <Button
+              className="flex-1"
+              onClick={async () => {
+                setEvmWalletConfirmOpen(false);
+                await saveSettlementWallets(evmWalletConfirmDraft);
+              }}
+              disabled={savingEvmWallet}
+            >
+              {savingEvmWallet ? <Loader2 className="w-4 h-4 animate-spin" /> : "Yes, save this wallet"}
+            </Button>
+            <Button variant="outline" onClick={() => setEvmWalletConfirmOpen(false)} disabled={savingEvmWallet}>
+              Go back
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
       <Dialog open={evmWalletPromptOpen} onOpenChange={setEvmWalletPromptOpen}>
         <DialogContent className="max-w-md">
           <DialogHeader>
@@ -900,10 +991,13 @@ export default function BusinessDashboard() {
           <div className="flex gap-2 pt-2">
             <Button
               className="flex-1"
-              onClick={() => saveSettlementWallets(evmPromptDraft)}
-              disabled={savingEvmWallet}
+              onClick={() => {
+                setEvmWalletPromptOpen(false);
+                requestEvmWalletSave(evmPromptDraft);
+              }}
+              disabled={savingEvmWallet || evmWalletLocked}
             >
-              {savingEvmWallet ? <Loader2 className="w-4 h-4 animate-spin" /> : "Save & continue"}
+              {savingEvmWallet ? <Loader2 className="w-4 h-4 animate-spin" /> : "Review & save"}
             </Button>
             <Button
               variant="outline"

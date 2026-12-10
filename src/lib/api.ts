@@ -618,9 +618,12 @@ export const pajApi = {
 export interface SettlementWalletProfile {
   solanaWalletAddress: string | null;
   evmWalletAddress: string | null;
-  dualSettlement: boolean;
+  bothWalletsConfigured: boolean;
+  /** @deprecated */ dualSettlement?: boolean;
   needsEvmWallet: boolean;
   needsSolanaWallet: boolean;
+  solanaWalletLocked?: boolean;
+  evmWalletLocked?: boolean;
   preferredSameChainChains: string[];
 }
 
