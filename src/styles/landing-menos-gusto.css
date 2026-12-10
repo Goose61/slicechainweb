@@ -525,7 +525,7 @@ body.landing-active::after,
 .fm-hero,.hero.dk{
   position:relative;
   min-height:auto;
-  padding:calc(var(--landing-header-h,118px) + 4px) max(5vw,20px) 96px;
+  padding:var(--landing-header-h,112px) max(5vw,20px) 96px;
   overflow:hidden;
   isolation:isolate;
   background:transparent;

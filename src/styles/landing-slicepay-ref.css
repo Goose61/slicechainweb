@@ -34,8 +34,14 @@
 
 .landing-page-main{position:relative;z-index:1}
 
-.landing-header{position:sticky;top:0;z-index:50}
+/* Fixed header: hero uses --landing-header-h only (sticky would double the gap). */
+.landing-header{position:fixed;top:0;left:0;right:0;z-index:60;width:100%}
 .landing-header.is-scrolled .nav{box-shadow:0 10px 30px -18px rgba(0,0,0,.8)}
+
+.landing-page .fm-hero,
+.landing-page .hero.dk{
+  padding-top:var(--landing-header-h,112px);
+}
 
 /* Hamburger: visible on navy nav */
 .landing-header .nav-menu-btn{
@@ -367,10 +373,6 @@
   }
   .landing-page .lang-switcher--banner{display:none!important}
 
-  .landing-page .fm-hero,
-  .landing-page .hero.dk{
-    padding-top:var(--landing-header-h,96px)!important;
-  }
 }
 
 @media(max-width:640px){
@@ -380,8 +382,9 @@
 
   .landing-page .section,
   .landing-page .sec{padding:64px max(4vw,16px)}
-  .fm-hero,.hero.dk{
-    padding:var(--landing-header-h,96px) max(4vw,16px) 48px!important;
+  .landing-page .fm-hero,
+  .landing-page .hero.dk{
+    padding:var(--landing-header-h,96px) max(4vw,16px) 48px;
   }
   .fm-title,.h1{font-size:clamp(36px,10vw,52px)!important;line-height:1.02}
   .fm-subhead{font-size:17px}

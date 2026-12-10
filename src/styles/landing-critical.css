@@ -73,7 +73,7 @@ html{scroll-padding-top:var(--landing-header-h,118px)}
 .btn{display:inline-flex;align-items:center;gap:10px;padding:14px 22px;border:1px solid var(--line-strong);border-radius:999px;font-family:var(--mono);font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--bone);background:rgba(241,245,249,0.04)}
 .btn-gold{background:linear-gradient(135deg,var(--gold),#2563eb);color:#fff;border-color:var(--gold)}
 .btn-ghost,.btn-blood{background:transparent}
-.fm-hero{position:relative;padding:calc(var(--landing-header-h,118px) + 4px) max(5vw,20px) 96px;overflow:hidden;isolation:isolate;color:#fff;background:transparent}
+.fm-hero{position:relative;padding:var(--landing-header-h,112px) max(5vw,20px) 96px;overflow:hidden;isolation:isolate;color:#fff;background:transparent}
 .fm-hero-bg{position:absolute;inset:0;z-index:0;background:center/cover no-repeat;opacity:.3}
 .fm-hero::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(135deg,rgba(7,18,42,.92),rgba(7,18,42,.55))}
 .fm-hero-inner{position:relative;z-index:3}
