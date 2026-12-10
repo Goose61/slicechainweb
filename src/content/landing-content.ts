@@ -37,8 +37,8 @@ export const f6sAward = {
 export const stickyAnnouncement = {
   full: "Founding Merchant Program - limited to the first 500 businesses · 50% off platform fees for life",
   short: "Founding Merchant Program · First 500",
-  cta: "Claim Founding Benefits",
-  ctaAriaLabel: "Claim Founding Merchant benefits",
+  cta: "SIGN-UP NOW!",
+  ctaAriaLabel: "Sign up for the Founding Merchant program now",
 };
 
 export const navPositioningLine =

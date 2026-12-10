@@ -77,7 +77,39 @@ export function localeFromBrowserLanguages(
   return null;
 }
 
-/** Cloudflare visitors only (`/cdn-cgi/trace`). Returns null elsewhere. */
+function parseCloudflareTraceBody(text: string): string | null {
+  if (text.trimStart().startsWith("<")) return null;
+  const line = text.split("\n").find((l) => l.startsWith("loc="));
+  const code = line?.slice(4).trim().toUpperCase();
+  return code && /^[A-Z]{2}$/.test(code) ? code : null;
+}
+
+/** API fallback when static hosting returns HTML for `/cdn-cgi/trace`. */
+async function detectCountryFromApi(): Promise<string | null> {
+  if (typeof fetch === "undefined") return null;
+  try {
+    const { getApiBase } = await import("@/lib/api");
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 2500);
+    const res = await fetch(`${getApiBase()}/public/visitor-country`, {
+      cache: "no-store",
+      signal: controller.signal,
+      credentials: "omit",
+    });
+    clearTimeout(timer);
+    if (!res.ok) return null;
+    const data = (await res.json()) as { country?: string | null };
+    const code = data.country?.trim().toUpperCase();
+    return code && /^[A-Z]{2}$/.test(code) ? code : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Visitor country for locale routing: Cloudflare `/cdn-cgi/trace` on proxied hosts,
+ * then `GET /api/public/visitor-country` (uses `CF-IPCountry`), else null.
+ */
 export async function detectCountryCode(): Promise<string | null> {
   if (typeof fetch === "undefined") return null;
   try {
@@ -88,14 +120,14 @@ export async function detectCountryCode(): Promise<string | null> {
       signal: controller.signal,
     });
     clearTimeout(timer);
-    if (!res.ok) return null;
-    const text = await res.text();
-    const line = text.split("\n").find((l) => l.startsWith("loc="));
-    const code = line?.slice(4).trim().toUpperCase();
-    return code && /^[A-Z]{2}$/.test(code) ? code : null;
+    if (res.ok) {
+      const fromTrace = parseCloudflareTraceBody(await res.text());
+      if (fromTrace) return fromTrace;
+    }
   } catch {
-    return null;
+    // static export often 404s this path; fall through to API
   }
+  return detectCountryFromApi();
 }
 
 export function getStoredMarketingLocale(): MarketingLocale | null {

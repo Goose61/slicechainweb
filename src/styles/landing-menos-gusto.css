@@ -126,9 +126,9 @@ body.landing-active::after,
 .ban a{color:#1A1206;font-weight:700;text-underline-offset:3px}
 .fm-announce-short{display:none}
 .fm-announce-cta{
-  flex-shrink:0;display:inline-flex;align-items:center;
-  padding:8px 14px;border-radius:999px;background:#1A1206;color:#fff;
-  font:600 13px var(--sans);white-space:nowrap;
+  flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;
+  padding:8px 12px;border-radius:999px;background:#1A1206;color:#fff;
+  font:700 11px var(--sans);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;
 }
 .fm-announce-cta:hover{background:var(--navy2)}
 .nav-positioning{

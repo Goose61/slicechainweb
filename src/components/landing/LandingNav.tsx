@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { appUrl } from "@/lib/appUrl";
 import {
   buildFoundingSignupHref,
@@ -104,10 +104,7 @@ export function LandingNav() {
     }
   };
 
-  const announceCtaLabel = useMemo(
-    () => `${stickyAnnouncement.cta} →`,
-    []
-  );
+  const announceCtaLabel = stickyAnnouncement.cta;
 
   return (
     <>
