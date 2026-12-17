@@ -12,6 +12,12 @@ import {
   type Transaction,
   type EmployeeCommission,
 } from "@/lib/api";
+import {
+  transactionNetUsd,
+  transactionEmployeeFeeUsd,
+  transactionTotalFeesUsd,
+  transactionGrossUsd,
+} from "@/lib/transactionDisplay";
 import { homeUrl, marketingUrl } from "@/lib/siteUrl";
 import { buildQrTerminalUrl } from "@/lib/qrTerminalUrl";
 import { businessSignupPath } from "@/content/landing-content";
@@ -299,10 +305,11 @@ export default function BusinessDashboard() {
 
   function exportTransactions() {
     if (!transactions.length) { toast.info("No transactions to export."); return; }
-    const headers = ["Date", "ID", "Amount", "Currency", "Status", "Customer Wallet", "Platform Fee", "Reward"];
+    const headers = ["Date", "ID", "Net to business", "Customer total", "Currency", "Status", "Customer Wallet", "Platform Fee", "Reward"];
     const rows = transactions.map((tx) => [
       new Date(tx.createdAt).toLocaleString(),
       tx._id,
+      transactionNetUsd(tx).toFixed(2),
       (tx.amount || 0).toFixed(2),
       tx.inputToken?.symbol || "USDC",
       tx.status,
@@ -579,7 +586,7 @@ export default function BusinessDashboard() {
                   <TableRow>
                     <TableHead>Date</TableHead>
                     <TableHead>ID</TableHead>
-                    <TableHead>Amount</TableHead>
+                    <TableHead>Net received</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead>Customer</TableHead>
                     <TableHead>Fees</TableHead>
@@ -602,10 +609,12 @@ export default function BusinessDashboard() {
                           {new Date(tx.createdAt).toLocaleTimeString()}
                         </TableCell>
                         <TableCell className="font-mono text-xs">{tx._id.slice(0, 8)}…</TableCell>
-                        <TableCell className="font-semibold">${(tx.amount || 0).toFixed(2)}</TableCell>
+                        <TableCell className="font-semibold">{formatCurrency(transactionNetUsd(tx))}</TableCell>
                         <TableCell><StatusBadge status={tx.status} /></TableCell>
                         <TableCell className="font-mono text-xs">{getCustomerWallet(tx) ? shortAddress(getCustomerWallet(tx)!) : "-"}</TableCell>
-                        <TableCell className="text-xs">${(tx.fees?.platformFee || 0).toFixed(2)}</TableCell>
+                        <TableCell className="text-xs text-muted-foreground">
+                          {formatCurrency(transactionTotalFeesUsd(tx))}
+                        </TableCell>
                         <TableCell>
                           <Button variant="ghost" size="sm" onClick={() => setSelectedTx(tx)}>
                             <Eye className="w-3.5 h-3.5" />
@@ -1022,20 +1031,40 @@ export default function BusinessDashboard() {
           </DialogHeader>
           {selectedTx && (
             <div className="space-y-3 text-sm">
+              <div className="flex justify-between items-baseline border-b pb-3">
+                <span className="text-muted-foreground">Net to your wallet</span>
+                <span className="text-lg font-semibold text-green-700">
+                  {formatCurrency(transactionNetUsd(selectedTx))}
+                </span>
+              </div>
               {[
                 ["Transaction ID", <span key="id" className="font-mono text-xs">{selectedTx._id}</span>],
-                ["Amount", `${(selectedTx.amount || 0).toFixed(2)} ${selectedTx.inputToken?.symbol || "USDC"}`],
+                ["Customer payment total", formatCurrency(transactionGrossUsd(selectedTx))],
                 ["Status", <StatusBadge key="status" status={selectedTx.status} />],
                 ["Date", new Date(selectedTx.createdAt).toLocaleString()],
-                ["Customer Wallet", getCustomerWallet(selectedTx) ? shortAddress(getCustomerWallet(selectedTx)!) : "-"],
-                ["Platform Fee", formatCurrency(selectedTx.fees?.platformFee || 0)],
-                ["Reward", selectedTx.rewards?.pizzarRewardsDistributed
-                  ? `${selectedTx.rewards.pizzarRewardsDistributed.toFixed(2)} SLICE`
-                  : `${(selectedTx.rewards?.pizzaTokensDistributed || 0).toFixed(1)} $PIZZA`],
+                ["Customer wallet", getCustomerWallet(selectedTx) ? shortAddress(getCustomerWallet(selectedTx)!) : "-"],
+                ["Platform fee (1.6%)", formatCurrency(selectedTx.fees?.platformFee || 0)],
+                ["Employee commission (0.3%)", formatCurrency(transactionEmployeeFeeUsd(selectedTx))],
+                ...(selectedTx.fees?.vaultContribution && selectedTx.fees.vaultContribution > 0
+                  ? [["Vault contribution", formatCurrency(selectedTx.fees.vaultContribution)] as const]
+                  : []),
+                ["Total fees", formatCurrency(transactionTotalFeesUsd(selectedTx))],
+                ...(selectedTx.inputToken?.amount != null
+                  ? [["Paid with", `${selectedTx.inputToken.amount.toFixed(4)} ${selectedTx.inputToken.symbol || "token"}`] as const]
+                  : []),
+                ["Customer reward (SLICE)", (() => {
+                  const slice =
+                    selectedTx.rewards?.sliceRewardsDistributed
+                    ?? selectedTx.rewards?.pizzarRewardsDistributed
+                    ?? 0;
+                  if (slice > 0) return `${slice.toFixed(2)} SLICE`;
+                  const pizza = selectedTx.rewards?.pizzaTokensDistributed ?? 0;
+                  return pizza > 0 ? `${pizza.toFixed(1)} $PIZZA` : "—";
+                })()],
               ].map(([label, value], i) => (
-                <div key={i} className="flex justify-between border-b pb-2 last:border-0">
-                  <span className="text-muted-foreground">{label}</span>
-                  <span className="font-medium">{value}</span>
+                <div key={i} className="flex justify-between border-b pb-2 last:border-0 gap-4">
+                  <span className="text-muted-foreground shrink-0">{label}</span>
+                  <span className="font-medium text-right">{value}</span>
                 </div>
               ))}
             </div>

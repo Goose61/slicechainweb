@@ -4,6 +4,11 @@
  * api.slicechain.io directly - the Pages/static Next build has no /api rewrite.
  */
 
+import {
+  transactionNetUsd,
+  transactionTotalFeesUsd,
+} from "./transactionDisplay";
+
 const PRODUCTION_API = "https://api.slicechain.io";
 
 export function getApiBase(): string {
@@ -121,10 +126,22 @@ export const configApi = {
 
 // Auth: password reset shared across portals
 export const authApi = {
-  resetPassword: (token: string, newPassword: string) =>
+  resetPassword: (
+    token: string,
+    newPassword: string,
+    confirmPassword: string,
+    turnstileToken?: string,
+    website = ""
+  ) =>
     apiFetch<{ message: string }>("/reset-password/confirm", {
       method: "POST",
-      body: JSON.stringify({ token, newPassword }),
+      body: JSON.stringify({
+        token,
+        newPassword,
+        confirmPassword,
+        turnstileToken,
+        website,
+      }),
     }),
 };
 
@@ -136,20 +153,23 @@ export const businessApi = {
       body: JSON.stringify({ email, password, turnstileToken }),
     }),
 
-  forgotPassword: (email: string) =>
+  forgotPassword: (email: string, turnstileToken?: string, website = "") =>
     apiFetch<{ success: boolean; message: string }>("/business/forgot-password", {
       method: "POST",
-      body: JSON.stringify({ email }),
+      body: JSON.stringify({ email, turnstileToken, website }),
     }),
 
-  demoLogin: () =>
+  demoLogin: (turnstileToken: string) =>
     apiFetch<{
       token: string;
       businessId: string;
       businessType: string;
       businessName: string;
       demoMode: boolean;
-    }>("/business/demo-login", { method: "POST" }),
+    }>("/business/demo-login", {
+      method: "POST",
+      body: JSON.stringify({ turnstileToken }),
+    }),
 
   getProfile: (token: string) =>
     apiFetch<{
@@ -284,10 +304,10 @@ export const employeeApi = {
       body: JSON.stringify({ employeeId, password }),
     }),
 
-  forgotPassword: (email: string) =>
+  forgotPassword: (email: string, turnstileToken?: string, website = "") =>
     apiFetch<{ success: boolean; message: string }>("/employee/forgot-password", {
       method: "POST",
-      body: JSON.stringify({ email }),
+      body: JSON.stringify({ email, turnstileToken, website }),
     }),
 
   getRegisterRequirements: (businessId: string) =>
@@ -515,10 +535,10 @@ export const customerApi = {
       body: JSON.stringify({ email, password, turnstileToken }),
     }),
 
-  forgotPassword: (email: string) =>
+  forgotPassword: (email: string, turnstileToken?: string, website = "") =>
     apiFetch<{ success: boolean; message: string }>("/customer/forgot-password", {
       method: "POST",
-      body: JSON.stringify({ email }),
+      body: JSON.stringify({ email, turnstileToken, website }),
     }),
 
   register: (data: Record<string, unknown>, turnstileToken?: string) =>
@@ -709,8 +729,17 @@ export interface Transaction {
   createdAt: string;
   walletAddress?: string;
   customerWallet?: string | null;
-  inputToken?: { symbol: string };
-  fees?: { platformFee: number; vaultContribution: number };
+  inputToken?: { symbol: string; amount?: number };
+  fees?: {
+    platformFee: number;
+    vaultContribution: number;
+    totalFees?: number;
+  };
+  settlement?: {
+    netAmount?: number;
+    method?: string;
+    processed?: boolean;
+  };
   rewards?: {
     pizzaTokensDistributed?: number;
     /** @deprecated use sliceRewardsDistributed */
@@ -1228,8 +1257,16 @@ export function calcAnalytics(transactions: Transaction[]) {
   const totalAmount = transactions.reduce((s, t) => s + (t.amount || 0), 0);
   const totalPlatformFees = transactions.reduce((s, t) => s + (t.fees?.platformFee || 0), 0);
   const totalVaultContribution = transactions.reduce((s, t) => s + (t.fees?.vaultContribution || 0), 0);
-  const totalRevenue = totalAmount - totalPlatformFees - totalVaultContribution;
-  return { totalTransactions, totalAmount, totalRevenue, totalPlatformFees, totalVaultContribution };
+  const totalRevenue = transactions.reduce((s, t) => s + transactionNetUsd(t), 0);
+  const totalFeesCollected = transactions.reduce((s, t) => s + transactionTotalFeesUsd(t), 0);
+  return {
+    totalTransactions,
+    totalAmount,
+    totalRevenue,
+    totalPlatformFees,
+    totalVaultContribution,
+    totalFeesCollected,
+  };
 }
 
 export function formatCurrency(amount: number) {
