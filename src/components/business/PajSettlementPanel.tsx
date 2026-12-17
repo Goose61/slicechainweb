@@ -307,7 +307,7 @@ export function PajSettlementPanel({
     try {
       await pajApi.saveBank(token, bankId, accountNumber, resolvedName);
       // updateFiatSettlement sets preference='ngn' (backend bank/save also does this, belt-and-suspenders)
-      await businessApi.updateFiatSettlement(token, "ngn");
+      await businessApi.updateFiatSettlement(token, { preference: "ngn" });
       toast.success("Bank saved. You can now create off-ramp orders.");
       onProfileRefresh?.();
       goToStep("offramp");

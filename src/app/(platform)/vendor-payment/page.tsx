@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { blockchainApi, formatCurrency } from "@/lib/api";
+import { blockchainApi, businessApi, formatCurrency, type BusinessProfile } from "@/lib/api";
+import { XagoRampWidget } from "@/components/business/XagoRampWidget";
 import { toast } from "sonner";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -43,6 +44,7 @@ export default function VendorPaymentPage() {
   const [quoteLoading, setQuoteLoading] = useState(false);
   const [generating, setGenerating] = useState(false);
   const [qrState, setQrState] = useState<QRState | null>(null);
+  const [business, setBusiness] = useState<BusinessProfile | null>(null);
 
   useEffect(() => {
     const t = localStorage.getItem("businessToken") || localStorage.getItem("token") || sessionStorage.getItem("businessToken");
@@ -54,6 +56,14 @@ export default function VendorPaymentPage() {
     setToken(t);
     const name = localStorage.getItem("currentBusinessName");
     if (name) setBusinessName(name);
+    businessApi.getProfile(t).then((res) => {
+      setBusiness({
+        ...res.business,
+        fiatSettlement: res.fiatSettlement ?? res.business.fiatSettlement,
+        settlement: res.business.settlement,
+        settlementWallets: (res.business as BusinessProfile).settlementWallets,
+      });
+    }).catch(() => setBusiness(null));
   }, [router]);
 
   async function fetchQuote(amt: number) {
@@ -140,7 +150,7 @@ export default function VendorPaymentPage() {
         </div>
       </header>
 
-      <div className="container mx-auto px-4 py-8 max-w-xl">
+      <div className="container mx-auto px-4 py-8 max-w-2xl space-y-8">
         <div className="text-center mb-8 space-y-2">
           <h1 className="text-3xl font-bold text-white">Payment QR Generator</h1>
           <p className="text-slate-400">Generate a Solana Pay QR code for your customers</p>
@@ -297,6 +307,25 @@ export default function VendorPaymentPage() {
               </div>
             </CardContent>
           </Card>
+        )}
+
+        {token && (
+          <div className="[&_.text-muted-foreground]:text-slate-400 [&_h3]:text-white [&_label]:text-slate-200 [&_.border]:border-white/10 [&_.bg-muted]:bg-white/5">
+            <XagoRampWidget
+              token={token}
+              business={business}
+              compact
+              context="pos"
+              onProfileRefresh={() => {
+                businessApi.getProfile(token).then((res) => {
+                  setBusiness({
+                    ...res.business,
+                    fiatSettlement: res.fiatSettlement ?? res.business.fiatSettlement,
+                  });
+                }).catch(() => {});
+              }}
+            />
+          </div>
         )}
       </div>
       <ClientErrorLogger source="qr-app" />

@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { XagoCheckoutRampSection } from "@/components/checkout/XagoCheckoutRampSection";
 
 type SessionPayload = {
   sessionId: string;
@@ -290,6 +291,13 @@ export default function TravelRuleCheckoutClient({ sessionId }: { sessionId: str
                 {session.paymentReference && (
                   <p className="text-xs text-slate-500 break-all">Reference: {session.paymentReference}</p>
                 )}
+                <div className="pt-4 border-t border-slate-700">
+                  <XagoCheckoutRampSection
+                    businessId={session.business?.id}
+                    multichainDepositId={session.multichainDepositId}
+                    amountUsd={session.amountUsd}
+                  />
+                </div>
               </div>
             )}
           </CardContent>

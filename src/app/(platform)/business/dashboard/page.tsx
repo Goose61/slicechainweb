@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { useRouter, usePathname } from "next/navigation";
+import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import {
   businessApi,
   calcAnalytics,
@@ -41,10 +41,12 @@ import {
 import {
   Pizza, LayoutDashboard, Receipt, Users, QrCode, Settings,
   LogOut, RefreshCw, Download, Eye, Wallet, DollarSign, Copy,
-  Building2, ExternalLink, Loader2, AlertTriangle, Globe, BarChart3, LifeBuoy,
+  Building2, ExternalLink, Loader2, AlertTriangle, Globe, BarChart3, LifeBuoy, Landmark,
 } from "lucide-react";
 import { ClientErrorLogger } from "@/components/client-error-logger";
 import { PajSettlementPanel } from "@/components/business/PajSettlementPanel";
+import { XagoSettlementPanel } from "@/components/business/XagoSettlementPanel";
+import { XagoRampWidget } from "@/components/business/XagoRampWidget";
 import { AnalyticsPanel } from "@/components/business/AnalyticsPanel";
 import { StaticStablecoinQrList } from "@/components/business/StaticStablecoinQrList";
 import { WalletSetupGuide } from "@/components/business/WalletSetupGuide";
@@ -98,6 +100,7 @@ function StatusBadge({ status }: { status: string }) {
 export default function BusinessDashboard() {
   const router = useRouter();
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const demoMode = pathname?.startsWith("/business/demo") ?? false;
   const [token, setToken] = useState<string | null>(null);
   const [business, setBusiness] = useState<BusinessProfile | null>(null);
@@ -126,6 +129,16 @@ export default function BusinessDashboard() {
   const supportContactUrl = marketingUrl("/contact/");
   const [employeesLoading, setEmployeesLoading] = useState(false);
   const [activeTab, setActiveTab] = useState("overview");
+
+  useEffect(() => {
+    const tab = searchParams?.get("tab");
+    if (
+      tab &&
+      ["overview", "analytics", "transactions", "employees", "payment", "ngn-settlement", "xago-settlement", "settings"].includes(tab)
+    ) {
+      setActiveTab(tab);
+    }
+  }, [searchParams]);
   const [gatewayTestAmount, setGatewayTestAmount] = useState("25.00");
   const [gatewayTestOrderId, setGatewayTestOrderId] = useState(
     () => `TEST-${Math.random().toString(36).slice(2, 9).toUpperCase()}`
@@ -484,6 +497,7 @@ export default function BusinessDashboard() {
               { value: "employees", icon: Users, label: "Employees" },
               { value: "payment", icon: QrCode, label: "Payment QR" },
               { value: "ngn-settlement", icon: Building2, label: "NGN Settlement" },
+              { value: "xago-settlement", icon: Landmark, label: "Xago Fiat" },
               { value: "settings", icon: Settings, label: "Settings" },
             ].map(({ value, icon: Icon, label }) => (
               <TabsTrigger
@@ -797,11 +811,33 @@ export default function BusinessDashboard() {
                 business?.businessWallet?.publicKey || business?.walletAddress || undefined
               }
             />
+
+            <XagoRampWidget
+              token={token || ""}
+              business={business}
+              compact
+              context="pos"
+              demoMode={demoMode}
+              onProfileRefresh={() => token && loadData(token)}
+            />
           </TabsContent>
 
           {/* Analytics */}
           <TabsContent value="analytics" className="space-y-6">
             <AnalyticsPanel businessId={business?._id || ""} token={token || ""} demoMode={demoMode} />
+          </TabsContent>
+
+          {/* Xago multi-currency fiat ramps */}
+          <TabsContent value="xago-settlement" className="space-y-4">
+            <XagoSettlementPanel
+              token={token || ""}
+              business={business}
+              demoMode={demoMode}
+              onProfileRefresh={() => {
+                setActiveTab("xago-settlement");
+                if (token) loadData(token);
+              }}
+            />
           </TabsContent>
 
           {/* NGN Settlement (PAJ) */}

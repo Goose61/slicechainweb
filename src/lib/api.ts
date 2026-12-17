@@ -221,11 +221,18 @@ export const businessApi = {
       body: JSON.stringify(data),
     }),
 
-  updateFiatSettlement: (token: string, preference: "usdc" | "zar" | "ngn") =>
+  updateFiatSettlement: (
+    token: string,
+    body: {
+      preference?: "usdc" | "zar" | "ngn" | "xago";
+      payoutMode?: "usdc_wallet" | "fiat_bank";
+      fiatCurrencyCode?: string;
+    }
+  ) =>
     apiFetch<{ fiatSettlement: FiatSettlementConfig }>("/business/fiat-settlement", {
       method: "PUT",
       token,
-      body: JSON.stringify({ preference }),
+      body: JSON.stringify(body),
     }),
 
   updateWallet: (token: string, walletAddress: string | null) =>
@@ -634,6 +641,73 @@ export const pajApi = {
     apiFetch<{ orders: PajOfframpOrder[] }>("/paj/business/offramp/history", { token }),
 };
 
+export const xagoApi = {
+  getCurrencies: (token: string) =>
+    apiFetch<{ currencies: XagoFiatCurrency[] }>("/xago/currencies", { token }),
+
+  onrampQuote: (
+    token: string,
+    data: { currencyCode: string; fiatAmount?: number; usdcAmount?: number }
+  ) =>
+    apiFetch<XagoQuoteResponse>("/xago/onramp/quote", {
+      method: "POST",
+      token,
+      body: JSON.stringify(data),
+    }),
+
+  onrampInstructions: (token: string, currencyCode: string) =>
+    apiFetch<XagoOnrampInstructions>("/xago/onramp/instructions", {
+      method: "POST",
+      token,
+      body: JSON.stringify({ currencyCode }),
+    }),
+
+  onrampStart: (token: string, data: { currencyCode: string; fiatAmount?: number }) =>
+    apiFetch<{ orderId: string; status: string; rail: string }>("/xago/onramp/start", {
+      method: "POST",
+      token,
+      body: JSON.stringify(data),
+    }),
+
+  onrampStatus: (token: string, orderId: string) =>
+    apiFetch<XagoOnrampStatusResponse>(`/xago/onramp/status/${orderId}`, { token }),
+
+  createBeneficiary: (
+    token: string,
+    data: {
+      currencyCode: string;
+      bankCountry: string;
+      bank: Record<string, string>;
+      kycRequest?: { isOwn?: boolean };
+    }
+  ) =>
+    apiFetch<{ beneficiaryId: string; status: string }>("/xago/offramp/beneficiary", {
+      method: "POST",
+      token,
+      body: JSON.stringify(data),
+    }),
+
+  refreshBeneficiary: (token: string, beneficiaryId: string) =>
+    apiFetch<{ beneficiary: { state?: string; status?: string } }>(
+      `/xago/offramp/beneficiary/${encodeURIComponent(beneficiaryId)}`,
+      { token }
+    ),
+
+  offrampQuote: (token: string, data: { usdcAmount: number; currencyCode?: string }) =>
+    apiFetch<XagoQuoteResponse>("/xago/offramp/quote", {
+      method: "POST",
+      token,
+      body: JSON.stringify(data),
+    }),
+
+  offrampExecute: (token: string, invoiceId: string) =>
+    apiFetch<{ success: boolean; result: unknown }>("/xago/offramp/execute", {
+      method: "POST",
+      token,
+      body: JSON.stringify({ invoiceId }),
+    }),
+};
+
 // --- Types ---
 export interface SettlementWalletProfile {
   solanaWalletAddress: string | null;
@@ -656,11 +730,31 @@ export interface BusinessProfile {
   contact?: { email?: string; phone?: string };
   settings?: { emailNotifications?: boolean };
   fiatSettlement?: FiatSettlementConfig;
+  settlement?: {
+    evmWalletAddress?: string | null;
+    solanaWalletAddress?: string | null;
+    unifiedAvaxPayout?: boolean | null;
+  };
   settlementWallets?: SettlementWalletProfile;
 }
 
 export interface FiatSettlementConfig {
-  preference?: "usdc" | "zar" | "ngn";
+  preference?: "usdc" | "zar" | "ngn" | "xago";
+  payoutMode?: "usdc_wallet" | "fiat_bank";
+  fiatCurrencyCode?: string;
+  xago?: {
+    beneficiaryId?: string;
+    beneficiaryStatus?: string;
+    bankCountry?: string;
+    currencyCode?: string;
+    accountMask?: string;
+  };
+  evmAutoOfframp?: {
+    usdcAllowanceSpender?: string;
+    allowanceUsd?: number;
+    allowanceUpdatedAt?: string;
+  };
+  updatedAt?: string;
   paj?: {
     verifiedRecipient?: string;
     sessionExpiresAt?: string;
@@ -670,6 +764,48 @@ export interface FiatSettlementConfig {
     accountName?: string;
     updatedAt?: string;
   };
+}
+
+export interface XagoFiatCurrency {
+  currencyCode: string;
+  rail: "on_platform" | "otc";
+  depositEnabled?: boolean;
+  withdrawEnabled?: boolean;
+  minDepositAmount?: number;
+  minWithdrawalAmount?: number;
+  feeClass?: string;
+  bankingProviders?: Array<{
+    name?: string;
+    code?: string;
+    depositFields?: Array<{ field?: string; label?: string; name?: string; value?: string }>;
+    fields?: Array<{ field?: string; label?: string; name?: string }>;
+  }>;
+}
+
+export interface XagoQuoteResponse {
+  rail: "on_platform" | "otc";
+  feeClass?: string;
+  quote: Record<string, unknown>;
+}
+
+export interface XagoOnrampInstructions {
+  rail: "on_platform" | "otc";
+  currencyCode?: string;
+  minDepositAmount?: number;
+  depositFields?: Array<{ field?: string; label?: string; name?: string; value?: string }>;
+  bankingProvider?: string | null;
+  instructions?: string;
+}
+
+export interface XagoOnrampStatusResponse {
+  order: {
+    _id: string;
+    status: string;
+    currencyCode?: string;
+    rail?: string;
+  };
+  walletBalances?: unknown;
+  recentTransactions?: unknown[];
 }
 
 export interface StaticStablecoinQr {
