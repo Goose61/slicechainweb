@@ -1,3 +1,4 @@
 {
-  "keys": []
+  "keys": [],
+  "note": "SlicePay gateway access uses merchant API keys, not OAuth JWTs. JWKS is published for discovery compatibility only."
 }

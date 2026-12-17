@@ -2,12 +2,12 @@
 
 Step-by-step guide to embed the SlicePay crypto payment gateway on any website.
 
-**Last updated:** 2026-07-29  
+**Last updated:** 2026-09-28  
 **Author:** SlicePay Developer Relations
 
 ## Overview
 
-SlicePay uses a **hosted checkout** pattern (similar to Stripe Checkout redirect). Your website passes the cart total, order reference, and optional description to pay.slicechain.io. The customer completes payment in a secure hosted flow; funds settle to your linked merchant wallet in USDC.
+SlicePay uses a **hosted checkout** pattern (similar to Stripe Checkout redirect). Your server creates an invoice with the amount, order ID, and optional metadata. The customer pays at pay.slicechain.io using that invoice ID. Funds settle to your linked merchant wallet in USDC.
 
 - Checkout host: https://pay.slicechain.io
 - Embed script: https://pay.slicechain.io/embed.js
@@ -19,91 +19,88 @@ SlicePay uses a **hosted checkout** pattern (similar to Stripe Checkout redirect
 - A SlicePay business account with a linked Solana wallet (Business dashboard → Settings)
 - Your merchant ID (MongoDB business `_id` from the dashboard or API)
 - HTTPS on your production store (recommended for checkout popups)
-- Optional: `apiKey` from Business settings for server-side invoice creation
+- Business API key from Business dashboard → Settings (required to create invoices)
 
-## Option A - Embed script (minimal, no backend)
+## Create the invoice
 
-Add one script tag to your checkout or cart page. Replace `YOUR_MERCHANT_ID` with your business ID.
+Call this from your server with the business API key. The amount and metadata stored here are what fulfillment must trust. Amounts in a hosted URL are ignored.
 
-```html
-<script src="https://pay.slicechain.io/embed.js"
-  data-merchant-id="YOUR_MERCHANT_ID"
-  data-amount="49.99"
-  data-order-id="ORD-12345"
-  data-description="2x Large Pepperoni"
-  data-redirect="https://yourstore.com/thanks"
-  data-popup="true"></script>
-```
-
-## Dynamic amount from your checkout page
-
-```javascript
-document.getElementById('pay-crypto').onclick = () => {
-  const amount = document.getElementById('cart-total').value;
-  const orderId = 'ORD-' + Date.now();
-  const url = new URL('https://pay.slicechain.io/');
-  url.searchParams.set('merchantId', 'YOUR_MERCHANT_ID');
-  url.searchParams.set('amount', amount);
-  url.searchParams.set('orderId', orderId);
-  url.searchParams.set('description', 'Order from My Store');
-  url.searchParams.set('redirect', 'https://yourstore.com/thanks?order=' + orderId);
-  window.open(url.toString(), 'slicepay', 'width=480,height=820');
-};
-```
-
-## Option B - Direct hosted URL
-
-```
-https://pay.slicechain.io/?merchantId=YOUR_MERCHANT_ID&amount=49.99&orderId=ORD-12345&description=Order+note&redirect=https://yourstore.com/thanks
-```
-
-## Option C - Server-side invoice (recommended for production)
-
-Create the invoice on your server so the amount cannot be tampered with in the browser.
-
-```json
+```http
 POST https://api.slicechain.io/api/gateway/create-invoice
+Authorization: Bearer YOUR_BUSINESS_API_KEY
+Content-Type: application/json
+
 {
   "merchantId": "YOUR_MERCHANT_ID",
-  "amountUsd": 49.99,
-  "orderId": "ORD-12345",
-  "description": "Cart checkout",
-  "redirectUrl": "https://yourstore.com/thanks",
-  "apiKey": "optional-business-api-key"
+  "amountUsd": 12.00,
+  "orderId": "mint-COLLECTION-42-NONCE",
+  "metadata": { "collectionId": "COLLECTION", "tokenId": 42, "payerWallet": "PAYER" },
+  "redirectUrl": "https://yourstore.com/thanks"
 }
 ```
 
-Redirect customer to: `https://pay.slicechain.io/?invoiceId=PUBLIC_INVOICE_ID`
+## Hosted checkout URL
+
+Redirect the customer to:
+
+```text
+https://pay.slicechain.io/?invoiceId=PUBLIC_INVOICE_ID
+```
+
+## Embed script
+
+```html
+<script src="https://pay.slicechain.io/embed.js"
+  data-invoice-id="PUBLIC_INVOICE_ID"
+  data-popup="true"></script>
+```
 
 ## Parameters reference
 
-- **merchantId** - required; your SlicePay business ID
-- **amount / amountUsd** - checkout total in USD (min $0.01)
-- **orderId** - your order reference (1–128 characters)
+- **merchantId** - your SlicePay business ID, sent to create-invoice
+- **amountUsd** - checkout total in USD, locked at create-invoice (min $0.01)
+- **orderId** - your order reference (1–128 characters), locked at create-invoice
+- **metadata** - optional JSON object locked at create-invoice (max 4KB)
 - **description** - optional note shown on receipt (max 500 characters)
-- **redirect / redirectUrl** - where the customer returns after paying
-- **invoiceId** - load an existing server-created invoice instead of URL params
+- **redirectUrl** - where the customer returns after paying
+- **invoiceId** - public id returned by create-invoice; this is the only hosted checkout parameter
 
 ## Payment confirmation on your site
 
-After a successful payment, SlicePay checkout sends a postMessage to the page that opened the popup:
+After a successful payment, SlicePay checkout sends a postMessage to the page that opened the popup. That message is not proof of payment.
 
 ```javascript
-window.addEventListener('message', (event) => {
-  if (event.data?.type !== 'slicepay:paid') return;
-  // Validate event.origin in production (https://pay.slicechain.io)
-  console.log(event.data.orderId, event.data.txSignature, event.data.invoiceId);
+const inv = await fetch(`https://api.slicechain.io/api/gateway/payment-status/${invoiceId}`, {
+  headers: { Authorization: `Bearer ${apiKey}` }
+}).then((res) => res.json());
+
+if (inv.status !== 'paid') throw new Error('unpaid');
+if (inv.metadata.collectionId !== collectionId) throw new Error('collection');
+if (inv.metadata.tokenId !== tokenId) throw new Error('token');
+if (inv.amountUsd < expectedUsd - 0.01) throw new Error('amount');
+
+const redeemed = await fetch(`https://api.slicechain.io/api/gateway/invoice/${invoiceId}/redeem`, {
+  method: 'POST',
+  headers: { Authorization: `Bearer ${apiKey}` }
 });
+if (redeemed.status === 409) return; // already redeemed
+// deliver the order
 ```
 
 - Return URL includes: `?orderId=…&status=paid&tx=…&invoiceId=…`
-- Poll `GET /api/gateway/payment-status/:invoiceId` from your server for authoritative status
+- Unauthenticated `GET /payment-status/:invoiceId` returns status, orderId, and amountUsd, and omits metadata
+- Authenticated status returns the locked metadata
+- `POST /invoice/:invoiceId/redeem` is one-time; a repeat is HTTP 409 `alreadyRedeemed`
+- `invoice.paid` webhooks use `X-SlicePay-Signature`, HMAC-SHA256 of `invoiceId|amountCents|orderId|status|timestamp|eventId`. Store `X-SlicePay-Event-Id` and ignore repeats
+- `X-Pizza-Signature` remains HMAC-SHA256 of the raw JSON body
 - Invoices expire after 30 minutes
+- Invoice IDs are 128-bit random values
 
 ## Testing
 
 - Mock merchant store: https://pay.slicechain.io/test-embed.html
 - Business dashboard → Online Payment Gateway → Test SlicePay checkout
+- Automated smoke test (self-hosted): `GATEWAY_TEST_API_KEY=... node scripts/gateway-smoke-test.js`
 - Use a mainnet USDC wallet for a live end-to-end payment test
 
 ## Support

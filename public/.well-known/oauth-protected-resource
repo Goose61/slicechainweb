@@ -1,11 +1,8 @@
 {
   "resource": "https://api.slicechain.io/",
   "authorization_servers": ["https://slicechain.io"],
-  "bearer_methods_supported": ["header"],
-  "scopes_supported": [
-    "gateway:invoice:create",
-    "gateway:invoice:read",
-    "gateway:payment:read"
-  ],
-  "resource_documentation": "https://slicechain.io/auth.md"
+  "api_key_methods_supported": ["request_body"],
+  "api_key_field": "apiKey",
+  "resource_documentation": "https://slicechain.io/auth.md",
+  "authentication_note": "Merchant gateway endpoints use apiKey in the JSON body where documented. Bearer tokens and OAuth scopes are not enforced platform-wide; many checkout reads are intentionally public."
 }

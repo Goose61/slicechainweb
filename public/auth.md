@@ -32,31 +32,36 @@ AI agents, automation scripts, and server-side integrations that call the SliceP
 
 These gateway endpoints require no authentication:
 
-- `GET /api/gateway/invoice/:invoiceId`
-- `GET /api/gateway/payment-status/:invoiceId`
+- `GET /api/gateway/invoice/:invoiceId` (metadata omitted)
+- `GET /api/gateway/payment-status/:invoiceId` (status, orderId, amountUsd; metadata omitted)
 - `GET /api/gateway/receipt/:invoiceId`
 - `POST /api/gateway/quote`
 - `POST /api/gateway/start-payment`
 
 ### API keys {#api-keys}
 
-For server-side invoice creation, pass an optional business **API key** in the request body:
+Order invoices, metadata on payment status, and one-time redeem require the business **API key**.
 
 ```http
 POST https://api.slicechain.io/api/gateway/create-invoice
+Authorization: Bearer YOUR_BUSINESS_API_KEY
 Content-Type: application/json
 
 {
   "merchantId": "YOUR_MERCHANT_ID",
-  "amountUsd": 49.99,
+  "amountUsd": 12.00,
   "orderId": "ORD-12345",
-  "apiKey": "YOUR_BUSINESS_API_KEY"
+  "metadata": { "collectionId": "COLLECTION", "tokenId": 42 }
 }
 ```
 
-Generate or rotate API keys in Business dashboard → Settings → API Keys (when enabled for your account).
+The same key is accepted as `X-SlicePay-Key` or as body field `apiKey` on POST requests. Do not put the key in a query string.
 
-**Credential type:** `api_key` (request body field, not Bearer header).
+Fulfillment reads `GET /api/gateway/payment-status/:invoiceId` with the bearer key, then calls `POST /api/gateway/invoice/:invoiceId/redeem` once.
+
+View, reveal, and rotate your gateway API key in Business dashboard → Settings → Gateway API Key.
+
+**Credential type:** `api_key` (`Authorization: Bearer`, `X-SlicePay-Key`, or POST body `apiKey`).
 
 ### Session JWT (business portal)
 

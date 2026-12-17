@@ -6,36 +6,21 @@ Embed crypto checkout on any website without blockchain code.
 
 Use this skill when integrating SlicePay into e-commerce stores, SaaS billing pages, or custom checkout flows.
 
-## Integration options
+## Integration
 
-### Option A - Embed script (no backend)
+1. `POST https://api.slicechain.io/api/gateway/create-invoice` from your server with `Authorization: Bearer` API key, `merchantId`, `amountUsd`, `orderId`, and optional `metadata`.
+2. Redirect the customer to `https://pay.slicechain.io/?invoiceId=PUBLIC_INVOICE_ID`.
+3. Or embed `https://pay.slicechain.io/embed.js` with `data-invoice-id`.
 
-```html
-<script src="https://pay.slicechain.io/embed.js"
-  data-merchant-id="YOUR_MERCHANT_ID"
-  data-amount="49.99"
-  data-order-id="ORD-12345"
-  data-description="Order note"
-  data-redirect="https://yourstore.com/thanks"
-  data-popup="true"></script>
-```
-
-### Option B - Hosted checkout URL
-
-Redirect or link to:
-
-`https://pay.slicechain.io/?merchantId=YOUR_MERCHANT_ID&amount=49.99&orderId=ORD-12345`
-
-### Option C - Server-side invoice (recommended)
-
-1. `POST https://api.slicechain.io/api/gateway/create-invoice` with merchantId, amountUsd, orderId.
-2. Redirect customer to `https://pay.slicechain.io/?invoiceId=PUBLIC_INVOICE_ID`.
+Amount, order ID, and metadata in the hosted URL are ignored. The values locked at create-invoice are authoritative.
 
 ## Payment confirmation
 
-- Checkout sends `postMessage` with `{ type: "slicepay:paid", orderId, txSignature, invoiceId }`.
-- Return URL includes `?status=paid&tx=…&orderId=…`.
-- Poll `GET /api/gateway/payment-status/:invoiceId` from your server for authoritative status.
+- Checkout `postMessage` and the return URL are not proof of payment.
+- From your server, `GET /api/gateway/payment-status/:invoiceId` with `Authorization: Bearer` API key.
+- Assert `status`, `amountUsd`, `orderId`, and `metadata`, then `POST /api/gateway/invoice/:invoiceId/redeem` once before delivery.
+- A second redeem returns HTTP 409 `alreadyRedeemed`.
+- `invoice.paid` webhooks: verify `X-SlicePay-Signature` over `invoiceId|amountCents|orderId|status|timestamp|eventId` and reject a repeated `X-SlicePay-Event-Id`.
 
 ## Testing
 

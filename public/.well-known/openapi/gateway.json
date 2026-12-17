@@ -29,19 +29,22 @@
                 "required": ["merchantId", "amountUsd", "orderId"],
                 "properties": {
                   "merchantId": { "type": "string", "description": "SlicePay business ID" },
-                  "amountUsd": { "type": "number", "minimum": 0.01 },
+                  "amountUsd": { "type": "number", "minimum": 0.01, "description": "Locked checkout total in USD" },
                   "orderId": { "type": "string", "maxLength": 128 },
                   "description": { "type": "string", "maxLength": 500 },
                   "redirectUrl": { "type": "string", "format": "uri" },
-                  "apiKey": { "type": "string", "description": "Optional business API key" }
+                  "metadata": { "type": "object", "description": "Immutable merchant metadata, max 4KB. Returned only to API-key holders.", "additionalProperties": true },
+                  "apiKey": { "type": "string", "description": "Business API key. Prefer Authorization: Bearer." }
                 }
               }
             }
           }
         },
+        "security": [{ "bearerAuth": [] }],
         "responses": {
-          "201": { "description": "Invoice created" },
+          "201": { "description": "Invoice created. amountUsd, orderId, and metadata are immutable." },
           "400": { "description": "Validation error" },
+          "401": { "description": "API key required" },
           "404": { "description": "Merchant not found" }
         }
       }
@@ -120,7 +123,7 @@
     },
     "/payment-status/{invoiceId}": {
       "get": {
-        "summary": "Poll payment status",
+        "summary": "Poll payment status. Includes locked orderId and amountUsd. Metadata requires the merchant API key.",
         "operationId": "paymentStatus",
         "parameters": [
           {
@@ -131,7 +134,28 @@
           }
         ],
         "responses": {
-          "200": { "description": "Status: waiting, processing, paid, failed, expired" }
+          "200": { "description": "status, invoiceId, orderId, amountUsd, paidAt, transactionSignature. metadata when Authorization is valid." },
+          "401": { "description": "API key was sent and is invalid" }
+        }
+      }
+    },
+    "/invoice/{invoiceId}/redeem": {
+      "post": {
+        "summary": "Redeem a paid invoice once",
+        "operationId": "redeemInvoice",
+        "security": [{ "bearerAuth": [] }],
+        "parameters": [
+          {
+            "name": "invoiceId",
+            "in": "path",
+            "required": true,
+            "schema": { "type": "string" }
+          }
+        ],
+        "responses": {
+          "200": { "description": "First redeem. Includes locked orderId, amountUsd, and metadata." },
+          "401": { "description": "API key required" },
+          "409": { "description": "Not paid, or already redeemed (alreadyRedeemed: true)" }
         }
       }
     },
@@ -155,6 +179,15 @@
         "responses": {
           "200": { "description": "Receipt data" }
         }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Business API key. Also accepted as X-SlicePay-Key or POST body apiKey."
       }
     }
   },

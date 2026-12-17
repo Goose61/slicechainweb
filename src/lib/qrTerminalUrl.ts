@@ -39,9 +39,12 @@ export function buildQrTerminalUrl(params: QrTerminalParams): string {
   q.set("businessId", params.businessId);
   q.set("businessName", params.businessName);
   q.set("businessWallet", params.businessWallet);
-  if (params.token) q.set("token", params.token);
   if (params.employeeId) q.set("employeeId", params.employeeId);
   if (params.employeeName) q.set("employeeName", params.employeeName);
   if (params.demo) q.set("demo", "true");
-  return `${base}?${q.toString()}`;
+  const queryUrl = `${base}?${q.toString()}`;
+  if (params.token) {
+    return `${queryUrl}#auth=${encodeURIComponent(params.token)}`;
+  }
+  return queryUrl;
 }

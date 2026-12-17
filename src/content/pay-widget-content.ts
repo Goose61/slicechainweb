@@ -12,8 +12,8 @@ export const payWidgetSection = {
   features: [
     {
       n: "01",
-      t: "One-line embed",
-      d: "Add embed.js with merchant ID, amount, order ID, and optional description. Opens hosted checkout in a popup or same tab.",
+      t: "Invoice embed",
+      d: "Create the invoice on your server, then add embed.js with that invoice ID. The amount cannot be changed in the browser.",
       tag: "Live",
     },
     {
@@ -51,7 +51,7 @@ export type GuideSection = {
 
 export const payWidgetGuide = {
   title: "Website Pay Widget - Integration Guide",
-  lastUpdated: "2026-07-29",
+  lastUpdated: "2026-09-28",
   author: "SlicePay Developer Relations",
   description:
     "Step-by-step guide to embed the SlicePay crypto payment gateway on any website: script tag, hosted checkout URL, server-side invoices, postMessage confirmation, and testing.",
@@ -60,7 +60,7 @@ export const payWidgetGuide = {
       id: "overview",
       heading: "Overview",
       body:
-        "SlicePay uses a **hosted checkout** pattern (similar to Stripe Checkout redirect). Your website passes the cart total, order reference, and optional description to pay.slicechain.io. The customer completes payment in a secure hosted flow; funds settle to your linked merchant wallet in USDC.",
+        "SlicePay uses a **hosted checkout** pattern (similar to Stripe Checkout redirect). Your server creates an invoice with the amount, order ID, and optional metadata. The customer pays at pay.slicechain.io using that invoice ID. Funds settle to your linked merchant wallet in USDC.",
       bullets: [
         "Checkout host: https://pay.slicechain.io",
         "Embed script: https://pay.slicechain.io/embed.js",
@@ -75,64 +75,43 @@ export const payWidgetGuide = {
         "A SlicePay business account with a linked Solana wallet (Business dashboard → Settings)",
         "Your merchant ID (MongoDB business `_id` from the dashboard or API)",
         "HTTPS on your production store (recommended for checkout popups)",
-        "Optional: `apiKey` from Business settings for server-side invoice creation",
+        "Business API key from Business dashboard → Settings (required to create invoices)",
       ],
     },
     {
       id: "embed",
-      heading: "Option A - Embed script (minimal, no backend)",
+      heading: "Embed script",
       body:
-        "Add one script tag to your checkout or cart page. Replace `YOUR_MERCHANT_ID` with your business ID. Static amounts work for fixed-price products; use JavaScript for dynamic cart totals (see below).",
+        "Create the invoice on your server first, then point embed.js at the returned invoice ID. The button opens hosted checkout. Amount, order ID, and metadata are already locked.",
       code: `<script src="https://pay.slicechain.io/embed.js"
-  data-merchant-id="YOUR_MERCHANT_ID"
-  data-amount="49.99"
-  data-order-id="ORD-12345"
-  data-description="2x Large Pepperoni"
-  data-redirect="https://yourstore.com/thanks"
+  data-invoice-id="PUBLIC_INVOICE_ID"
   data-popup="true"></script>`,
       codeLang: "html",
     },
     {
-      id: "dynamic",
-      heading: "Dynamic amount from your checkout page",
-      body:
-        "Read the cart total from your page state and open hosted checkout when the customer clicks Pay with Crypto:",
-      code: `document.getElementById('pay-crypto').onclick = () => {
-  const amount = document.getElementById('cart-total').value;
-  const orderId = 'ORD-' + Date.now();
-  const url = new URL('https://pay.slicechain.io/');
-  url.searchParams.set('merchantId', 'YOUR_MERCHANT_ID');
-  url.searchParams.set('amount', amount);
-  url.searchParams.set('orderId', orderId);
-  url.searchParams.set('description', 'Order from My Store');
-  url.searchParams.set('redirect', 'https://yourstore.com/thanks?order=' + orderId);
-  window.open(url.toString(), 'slicepay', 'width=480,height=820');
-};`,
-      codeLang: "javascript",
-    },
-    {
       id: "hosted-url",
-      heading: "Option B - Direct hosted URL",
-      body: "Link or redirect customers to:",
-      code: `https://pay.slicechain.io/?merchantId=YOUR_MERCHANT_ID&amount=49.99&orderId=ORD-12345&description=Order+note&redirect=https://yourstore.com/thanks`,
+      heading: "Hosted checkout URL",
+      body: "Redirect the customer to the invoice link. Amount and order ID in the query string are ignored.",
+      code: `https://pay.slicechain.io/?invoiceId=PUBLIC_INVOICE_ID`,
       codeLang: "text",
     },
     {
       id: "server-invoice",
-      heading: "Option C - Server-side invoice (recommended for production)",
+      heading: "Create the invoice",
       body:
-        "Create the invoice on your server so the amount cannot be tampered with in the browser. Then redirect the customer to the returned `invoiceId`.",
-      code: `// POST https://api.slicechain.io/api/gateway/create-invoice
+        "Call this from your server with the business API key. The amount and metadata stored here are what fulfillment must trust.",
+      code: `POST https://api.slicechain.io/api/gateway/create-invoice
+Authorization: Bearer YOUR_BUSINESS_API_KEY
+
 {
   "merchantId": "YOUR_MERCHANT_ID",
-  "amountUsd": 49.99,
-  "orderId": "ORD-12345",
-  "description": "Cart checkout",
-  "redirectUrl": "https://yourstore.com/thanks",
-  "apiKey": "optional-business-api-key"
+  "amountUsd": 12.00,
+  "orderId": "mint-COLLECTION-42-NONCE",
+  "metadata": { "collectionId": "COLLECTION", "tokenId": 42, "payerWallet": "PAYER" },
+  "redirectUrl": "https://yourstore.com/thanks"
 }
 
-// Redirect customer to:
+// Redirect the customer to:
 // https://pay.slicechain.io/?invoiceId=PUBLIC_INVOICE_ID`,
       codeLang: "json",
     },
@@ -140,12 +119,13 @@ export const payWidgetGuide = {
       id: "parameters",
       heading: "Parameters reference",
       bullets: [
-        "merchantId - required; your SlicePay business ID",
-        "amount / amountUsd - checkout total in USD (min $0.01)",
-        "orderId - your order reference (1–128 characters)",
+        "merchantId - your SlicePay business ID, sent to create-invoice",
+        "amountUsd - checkout total in USD, locked at create-invoice (min $0.01)",
+        "orderId - your order reference (1–128 characters), locked at create-invoice",
+        "metadata - optional JSON object locked at create-invoice (max 4KB)",
         "description - optional note shown on receipt (max 500 characters)",
-        "redirect / redirectUrl - where the customer returns after paying",
-        "invoiceId - load an existing server-created invoice instead of URL params",
+        "redirectUrl - where the customer returns after paying",
+        "invoiceId - public id returned by create-invoice; this is the only hosted checkout parameter",
       ],
     },
     {
@@ -161,7 +141,12 @@ export const payWidgetGuide = {
       codeLang: "javascript",
       bullets: [
         "Return URL includes: ?orderId=…&status=paid&tx=…&invoiceId=…",
-        "Poll GET /api/gateway/payment-status/:invoiceId from your server for authoritative status",
+        "postMessage and the return URL are not proof of payment",
+        "From your server, GET /api/gateway/payment-status/:invoiceId with Authorization: Bearer YOUR_BUSINESS_API_KEY",
+        "That response includes the locked orderId, amountUsd, and metadata",
+        "POST /api/gateway/invoice/:invoiceId/redeem once, with the same API key, before you deliver the order",
+        "Reject a second redeem (HTTP 409 alreadyRedeemed)",
+        "invoice.paid webhooks are signed with X-SlicePay-Signature over invoiceId|amountCents|orderId|status|timestamp|eventId. Store X-SlicePay-Event-Id and ignore repeats",
         "Invoices expire after 30 minutes",
       ],
     },
