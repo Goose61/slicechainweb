@@ -13,6 +13,7 @@ import { toast } from "sonner";
 import Link from "next/link";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
 import { businessSignupPath } from "@/content/landing-content";
+import { HoneypotField } from "@/components/honeypot-field";
 
 export default function BusinessLoginPage() {
   const router = useRouter();
@@ -23,6 +24,7 @@ export default function BusinessLoginPage() {
   const [loading, setLoading] = useState(false);
   const [forgotMode, setForgotMode] = useState(false);
   const [forgotLoading, setForgotLoading] = useState(false);
+  const [honeypot, setHoneypot] = useState("");
   const { siteKey, loading: turnstileLoading, loadError, turnstileRequired, widgetRef, getToken, onVerify, onExpire, onError, resetToken } = useTurnstile();
 
   async function handleForgotPassword(e: React.FormEvent) {
@@ -33,7 +35,12 @@ export default function BusinessLoginPage() {
     }
     setForgotLoading(true);
     try {
-      const data = await businessApi.forgotPassword(email);
+      const turnstileToken = getToken();
+      if (turnstileRequired && !turnstileToken) {
+        toast.error("Please complete the security check.");
+        return;
+      }
+      const data = await businessApi.forgotPassword(email, turnstileToken || undefined, honeypot);
       toast.success(data.message || "If an account exists, a reset email has been sent.");
       setForgotMode(false);
     } catch (err: unknown) {
@@ -89,7 +96,8 @@ export default function BusinessLoginPage() {
       backLabel="← Back to portal"
     >
       {forgotMode ? (
-        <form onSubmit={handleForgotPassword} className="space-y-4">
+        <form onSubmit={handleForgotPassword} className="space-y-4 relative">
+          <HoneypotField value={honeypot} onChange={setHoneypot} />
           <div className="space-y-2">
             <Label htmlFor="email-forgot" className="text-white">Business email</Label>
             <Input
@@ -102,6 +110,9 @@ export default function BusinessLoginPage() {
               required
             />
           </div>
+          {siteKey ? (
+            <TurnstileWidget ref={widgetRef} siteKey={siteKey} onVerify={onVerify} onExpire={onExpire} onError={onError} />
+          ) : null}
           <Button
             type="submit"
             disabled={forgotLoading}

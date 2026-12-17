@@ -6,6 +6,9 @@ import { AuthCard } from "@/components/auth-card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { HoneypotField } from "@/components/honeypot-field";
+import { TurnstileWidget } from "@/components/turnstile-widget";
+import { useTurnstile } from "@/hooks/useTurnstile";
 import { authApi } from "@/lib/api";
 import { toast } from "sonner";
 import Link from "next/link";
@@ -20,6 +23,8 @@ function ResetPasswordForm() {
   const [confirm, setConfirm] = useState("");
   const [showPw, setShowPw] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [honeypot, setHoneypot] = useState("");
+  const { siteKey, loading: turnstileLoading, turnstileRequired, widgetRef, getToken, onVerify, onExpire, onError, resetToken } = useTurnstile();
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -36,12 +41,19 @@ function ResetPasswordForm() {
       return;
     }
 
+    const turnstileToken = getToken();
+    if (turnstileRequired && !turnstileToken) {
+      toast.error("Please complete the security check.");
+      return;
+    }
+
     setLoading(true);
     try {
-      await authApi.resetPassword(token, password);
+      await authApi.resetPassword(token, password, confirm, turnstileToken || undefined, honeypot);
       toast.success("Password updated. You can sign in now.");
       router.push("/portal");
     } catch (err: unknown) {
+      resetToken();
       toast.error(err instanceof Error ? err.message : "Failed to reset password.");
     } finally {
       setLoading(false);
@@ -62,7 +74,8 @@ function ResetPasswordForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form onSubmit={handleSubmit} className="space-y-4 relative">
+      <HoneypotField value={honeypot} onChange={setHoneypot} />
       <div className="space-y-2">
         <Label htmlFor="password" className="text-white">New password</Label>
         <div className="relative">
@@ -79,6 +92,7 @@ function ResetPasswordForm() {
             type="button"
             onClick={() => setShowPw(!showPw)}
             className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+            aria-label={showPw ? "Hide password" : "Show password"}
           >
             {showPw ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
           </button>
@@ -97,6 +111,16 @@ function ResetPasswordForm() {
           required
         />
       </div>
+
+      {!turnstileLoading && siteKey ? (
+        <TurnstileWidget
+          ref={widgetRef}
+          siteKey={siteKey}
+          onVerify={onVerify}
+          onExpire={onExpire}
+          onError={onError}
+        />
+      ) : null}
 
       <p className="text-xs text-slate-400 leading-relaxed">
         Use at least 8 characters with uppercase, lowercase, a number, and a special character.

@@ -12,6 +12,7 @@ import { useTurnstile } from "@/hooks/useTurnstile";
 import { toast } from "sonner";
 import Link from "next/link";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
+import { HoneypotField } from "@/components/honeypot-field";
 
 export default function CustomerLoginPage() {
   const router = useRouter();
@@ -22,6 +23,7 @@ export default function CustomerLoginPage() {
   const [loading, setLoading] = useState(false);
   const [forgotMode, setForgotMode] = useState(false);
   const [forgotLoading, setForgotLoading] = useState(false);
+  const [honeypot, setHoneypot] = useState("");
   const { siteKey, turnstileRequired, widgetRef, getToken, onVerify, onExpire, onError, resetToken } = useTurnstile();
 
   async function handleLogin(e: React.FormEvent) {
@@ -53,7 +55,12 @@ export default function CustomerLoginPage() {
     if (!email) { toast.error("Please enter your email."); return; }
     setForgotLoading(true);
     try {
-      const data = await customerApi.forgotPassword(email);
+      const turnstileToken = getToken();
+      if (turnstileRequired && !turnstileToken) {
+        toast.error("Please complete the security check.");
+        return;
+      }
+      const data = await customerApi.forgotPassword(email, turnstileToken || undefined, honeypot);
       toast.success(data.message || "If an account exists, a reset email has been sent.");
       setForgotMode(false);
     } catch (err: unknown) {
@@ -71,11 +78,15 @@ export default function CustomerLoginPage() {
       backHref="/"
     >
       {forgotMode ? (
-        <form onSubmit={handleForgotPassword} className="space-y-4">
+        <form onSubmit={handleForgotPassword} className="space-y-4 relative">
+          <HoneypotField value={honeypot} onChange={setHoneypot} />
           <div className="space-y-2">
             <Label htmlFor="email-forgot" className="text-white">Email</Label>
             <Input id="email-forgot" type="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} className="bg-white/10 border-white/20 text-white placeholder:text-slate-400" required />
           </div>
+          {siteKey ? (
+            <TurnstileWidget ref={widgetRef} siteKey={siteKey} onVerify={onVerify} onExpire={onExpire} onError={onError} />
+          ) : null}
           <Button type="submit" disabled={forgotLoading} className="w-full bg-gradient-to-r from-orange-500 to-rose-500 text-white border-0">
             {forgotLoading ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Sending…</> : "Send Reset Email"}
           </Button>

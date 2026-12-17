@@ -7,9 +7,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { employeeApi } from "@/lib/api";
+import { TurnstileWidget } from "@/components/turnstile-widget";
+import { useTurnstile } from "@/hooks/useTurnstile";
 import { toast } from "sonner";
 import Link from "next/link";
 import { Eye, EyeOff, Loader2, Zap, X, UserCircle2 } from "lucide-react";
+import { HoneypotField } from "@/components/honeypot-field";
 
 const SAVED_EMPLOYEES_KEY = "pp_saved_employees";
 
@@ -56,8 +59,10 @@ export default function EmployeeLoginPage() {
   const [remember, setRemember] = useState(true);
   const [loading, setLoading] = useState(false);
   const [forgotMode, setForgotMode] = useState(false);
+  const { siteKey, turnstileRequired, widgetRef, getToken, onVerify, onExpire, onError } = useTurnstile();
   const [forgotEmail, setForgotEmail] = useState("");
   const [forgotLoading, setForgotLoading] = useState(false);
+  const [honeypot, setHoneypot] = useState("");
 
   // Quick login state
   const [savedEmployees, setSavedEmployeesState] = useState<SavedEmployee[]>([]);
@@ -124,7 +129,12 @@ export default function EmployeeLoginPage() {
     }
     setForgotLoading(true);
     try {
-      const data = await employeeApi.forgotPassword(forgotEmail);
+      const turnstileToken = getToken();
+      if (turnstileRequired && !turnstileToken) {
+        toast.error("Please complete the security check.");
+        return;
+      }
+      const data = await employeeApi.forgotPassword(forgotEmail, turnstileToken || undefined, honeypot);
       toast.success(data.message || "If an account exists, a reset email has been sent.");
       setForgotMode(false);
     } catch (err: unknown) {
@@ -170,7 +180,8 @@ export default function EmployeeLoginPage() {
       backLabel="← Back to portal"
     >
       {forgotMode ? (
-        <form onSubmit={handleForgotPassword} className="space-y-4">
+        <form onSubmit={handleForgotPassword} className="space-y-4 relative">
+          <HoneypotField value={honeypot} onChange={setHoneypot} />
           <div className="space-y-2">
             <Label htmlFor="forgot-email" className="text-white">Email address</Label>
             <Input
@@ -184,6 +195,9 @@ export default function EmployeeLoginPage() {
             />
             <p className="text-xs text-slate-400">Use the email you registered with, not your Employee ID.</p>
           </div>
+          {siteKey ? (
+            <TurnstileWidget ref={widgetRef} siteKey={siteKey} onVerify={onVerify} onExpire={onExpire} onError={onError} />
+          ) : null}
           <Button
             type="submit"
             disabled={forgotLoading}
