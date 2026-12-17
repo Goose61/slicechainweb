@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { Suspense, useEffect, useState, useCallback } from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import {
   businessApi,
@@ -97,7 +97,7 @@ function StatusBadge({ status }: { status: string }) {
   );
 }
 
-export default function BusinessDashboard() {
+function BusinessDashboard() {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -1109,5 +1109,19 @@ export default function BusinessDashboard() {
       </Dialog>
       <ClientErrorLogger source={demoMode ? "business-demo-dashboard" : "business-dashboard"} />
     </div>
+  );
+}
+
+export default function BusinessDashboardPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen flex items-center justify-center text-muted-foreground">
+          Loading dashboard…
+        </div>
+      }
+    >
+      <BusinessDashboard />
+    </Suspense>
   );
 }
