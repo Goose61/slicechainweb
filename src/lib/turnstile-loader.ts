@@ -9,17 +9,19 @@
 const SCRIPT_ID = "cf-turnstile-script";
 const ONLOAD_CALLBACK = "__sliceTurnstileSdkOnLoad";
 
+export type TurnstileRenderOptions = {
+  sitekey: string;
+  callback: (token: string) => void;
+  "expired-callback"?: () => void;
+  "error-callback"?: () => void;
+  theme?: "light" | "dark" | "auto";
+  /** @see https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/ */
+  retry?: "auto" | "never";
+  "refresh-expired"?: "auto" | "manual" | "never";
+};
+
 export interface TurnstileApi {
-  render: (
-    container: HTMLElement | string,
-    options: {
-      sitekey: string;
-      callback: (token: string) => void;
-      "expired-callback"?: () => void;
-      "error-callback"?: () => void;
-      theme?: "light" | "dark" | "auto";
-    }
-  ) => string;
+  render: (container: HTMLElement | string, options: TurnstileRenderOptions) => string;
   getResponse: (widgetId?: string) => string | undefined;
   reset: (widgetId?: string) => void;
   remove: (widgetId: string) => void;
