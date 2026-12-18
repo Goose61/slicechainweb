@@ -13,6 +13,8 @@ export type QrTerminalParams = {
   employeeId?: string;
   employeeName?: string;
   demo?: boolean;
+  /** Prefill invoice amount on the QR terminal (USD). */
+  amountUsd?: number;
 };
 
 const DEFAULT_QR_ORIGIN = "https://qr.slicechain.io";
@@ -42,6 +44,9 @@ export function buildQrTerminalUrl(params: QrTerminalParams): string {
   if (params.employeeId) q.set("employeeId", params.employeeId);
   if (params.employeeName) q.set("employeeName", params.employeeName);
   if (params.demo) q.set("demo", "true");
+  if (params.amountUsd != null && params.amountUsd > 0) {
+    q.set("amountUsd", params.amountUsd.toFixed(2));
+  }
   const queryUrl = `${base}?${q.toString()}`;
   if (params.token) {
     return `${queryUrl}#auth=${encodeURIComponent(params.token)}`;

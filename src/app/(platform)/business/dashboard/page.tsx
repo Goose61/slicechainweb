@@ -25,66 +25,27 @@ import { homeUrl, marketingUrl } from "@/lib/siteUrl";
 import { buildQrTerminalUrl } from "@/lib/qrTerminalUrl";
 import { businessSignupPath } from "@/content/landing-content";
 import { toast } from "sonner";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  Table, TableBody, TableCell, TableHead, TableHeader, TableRow,
-} from "@/components/ui/table";
+import { Button } from "@/components/ui/button";
 import {
   Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle,
 } from "@/components/ui/dialog";
 import { Switch } from "@/components/ui/switch";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
-  AreaChart, Area, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-} from "recharts";
-import {
-  Pizza, LayoutDashboard, Receipt, Users, QrCode, Settings,
-  LogOut, RefreshCw, Download, Eye, Wallet, DollarSign, Copy,
-  Building2, ExternalLink, Loader2, AlertTriangle, Globe, BarChart3, LifeBuoy, Landmark,
+  Download, Eye, Copy, ExternalLink, Loader2, AlertTriangle, LifeBuoy, Users,
 } from "lucide-react";
+import { MerchantDashboardShell } from "@/components/merchant-dashboard/MerchantDashboardShell";
+import { BusinessDashboardBody } from "@/components/merchant-dashboard/BusinessDashboardBody";
+import type { MerchantTabId } from "@/components/merchant-dashboard/merchantNav";
+import { MERCHANT_NAV } from "@/components/merchant-dashboard/merchantNav";
 import { ClientErrorLogger } from "@/components/client-error-logger";
-import { PajSettlementPanel } from "@/components/business/PajSettlementPanel";
-import { XagoSettlementPanel } from "@/components/business/XagoSettlementPanel";
-import { XagoRampWidget } from "@/components/business/XagoRampWidget";
-import { AnalyticsPanel } from "@/components/business/AnalyticsPanel";
-import { StaticStablecoinQrList } from "@/components/business/StaticStablecoinQrList";
 import { WalletSetupGuide } from "@/components/business/WalletSetupGuide";
 import type { SettlementWalletProfile } from "@/lib/api";
 
 function getCustomerWallet(tx: Transaction) {
   return tx.customerWallet || (tx.walletAddress && tx.walletAddress !== "external" ? tx.walletAddress : null);
-}
-
-function StatCard({
-  title, value, icon: Icon, description, loading, gradient,
-}: {
-  title: string; value: string; icon: React.ElementType; description?: string; loading?: boolean; gradient: string;
-}) {
-  return (
-    <Card className="relative overflow-hidden">
-      <div className={`absolute top-0 right-0 w-20 h-20 bg-gradient-to-br ${gradient} opacity-10 rounded-bl-full`} />
-      <CardHeader className="pb-2">
-        <div className="flex items-center justify-between">
-          <CardDescription className="text-sm font-medium">{title}</CardDescription>
-          <div className={`p-1.5 rounded-lg bg-gradient-to-br ${gradient} text-white`}>
-            <Icon className="w-4 h-4" />
-          </div>
-        </div>
-      </CardHeader>
-      <CardContent>
-        {loading ? (
-          <Skeleton className="h-8 w-28" />
-        ) : (
-          <div className="text-2xl font-bold">{value}</div>
-        )}
-        {description && <p className="text-xs text-muted-foreground mt-1">{description}</p>}
-      </CardContent>
-    </Card>
-  );
 }
 
 function StatusBadge({ status }: { status: string }) {
@@ -131,7 +92,9 @@ function BusinessDashboard() {
   );
   const supportContactUrl = marketingUrl("/contact/");
   const [employeesLoading, setEmployeesLoading] = useState(false);
-  const [activeTab, setActiveTab] = useState("overview");
+  const [activeTab, setActiveTab] = useState<MerchantTabId>("overview");
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [workspaceQuery, setWorkspaceQuery] = useState("");
 
   useEffect(() => {
     const tab = searchParams?.get("tab");
@@ -139,9 +102,29 @@ function BusinessDashboard() {
       tab &&
       ["overview", "analytics", "transactions", "employees", "payment", "ngn-settlement", "xago-settlement", "settings"].includes(tab)
     ) {
-      setActiveTab(tab);
+      setActiveTab(tab as MerchantTabId);
     }
   }, [searchParams]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setSearchOpen(true);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  function goTab(tab: MerchantTabId) {
+    setActiveTab(tab);
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      url.searchParams.set("tab", tab);
+      window.history.replaceState({}, "", url.toString());
+    }
+  }
   const [gatewayTestAmount, setGatewayTestAmount] = useState("25.00");
   const [gatewayTestOrderId, setGatewayTestOrderId] = useState(
     () => `TEST-${Math.random().toString(36).slice(2, 9).toUpperCase()}`
@@ -441,550 +424,125 @@ function BusinessDashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-muted/30">
-      {/* Top navbar */}
-      <header className="sticky top-0 z-50 bg-background/95 backdrop-blur border-b">
-        <div className="container mx-auto px-4 h-14 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-violet-600 flex items-center justify-center">
-              <Pizza className="w-4 h-4 text-white" />
-            </div>
-            <div>
-              <p className="font-semibold text-sm leading-none">{business?.businessName || "Business"}</p>
-              <p className="text-xs text-muted-foreground leading-none mt-0.5">
-                {demoMode ? "Demo · CN Business" : "CN Business"}
-              </p>
-            </div>
-          </div>
-          <div className="flex items-center gap-2">
-            {demoMode && (
-              <Button variant="outline" size="sm" asChild className="hidden sm:inline-flex">
-                <a href={businessSignupPath}>Sign up</a>
-              </Button>
-            )}
-            <Button variant="ghost" size="sm" onClick={() => token && loadData(token)} title="Refresh">
-              <RefreshCw className="w-4 h-4" />
-            </Button>
-            <Button variant="ghost" size="sm" onClick={logout} className="text-destructive hover:text-destructive">
-              <LogOut className="w-4 h-4 mr-1.5" />
-              {demoMode ? "Exit demo" : "Logout"}
-            </Button>
-          </div>
-        </div>
-      </header>
-
-      {demoMode && (
-        <div className="bg-amber-50 border-b border-amber-200">
-          <div className="container mx-auto px-4 py-2.5 flex items-start gap-2 text-sm text-amber-900">
-            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600" />
-            <p>
-              <strong>Demo mode.</strong> You&apos;re exploring the platform as{" "}
-              <strong>Aseem&apos;s Dough Palooza</strong>. Generate QR codes and browse the dashboard -
-              any real payments made from demo QR codes will not be settled.{" "}
-              <a href={businessSignupPath} className="underline font-medium hover:text-amber-950">
-                Create your account
-              </a>{" "}
-              to accept live payments.
+    <>
+    <MerchantDashboardShell
+      businessName={business?.businessName || "Business"}
+      ownerHint={business?.businessName || "Owner"}
+      demoMode={demoMode}
+      activeTab={activeTab}
+      onTabChange={goTab}
+      onRefresh={() => token && loadData(token)}
+      onLogout={logout}
+      onSearchOpen={() => setSearchOpen(true)}
+      demoBanner={
+        demoMode ? (
+          <div style={{ background: "rgba(255,180,80,.12)", borderBottom: "1px solid rgba(255,180,80,.35)", padding: "10px 3%" }}>
+            <p style={{ margin: 0, fontSize: 13, display: "flex", gap: 8, alignItems: "flex-start" }}>
+              <AlertTriangle size={16} style={{ flexShrink: 0, marginTop: 2 }} />
+              <span>
+                <strong>Demo mode.</strong> You&apos;re exploring as <strong>Aseem&apos;s Dough Palooza</strong>.
+                Demo QR payments are not settled.{" "}
+                <a href={businessSignupPath} style={{ textDecoration: "underline" }}>Create your account</a> for live payments.
+              </span>
             </p>
           </div>
-        </div>
-      )}
+        ) : undefined
+      }
+      pageActions={
+        activeTab === "transactions" ? (
+          <button type="button" className="btn primary" onClick={exportTransactions}>
+            <Download size={16} />
+            Export CSV
+          </button>
+        ) : activeTab === "overview" ? (
+          <button type="button" className="btn primary magnetic" onClick={openVendorQR}>
+            <ExternalLink size={16} />
+            Open QR generator
+          </button>
+        ) : undefined
+      }
+    >
+      <BusinessDashboardBody
+        activeTab={activeTab}
+        analytics={analytics}
+        transactions={transactions}
+        chartData={chartData}
+        business={business}
+        token={token || ""}
+        demoMode={demoMode}
+        employees={employees}
+        employeesLoading={employeesLoading}
+        settingsForm={settingsForm}
+        setSettingsForm={setSettingsForm}
+        settlementWallets={settlementWallets}
+        evmWalletLocked={evmWalletLocked}
+        solanaWalletLocked={solanaWalletLocked}
+        savingSettings={savingSettings}
+        savingEvmWallet={savingEvmWallet}
+        gatewayTestAmount={gatewayTestAmount}
+        setGatewayTestAmount={setGatewayTestAmount}
+        gatewayTestOrderId={gatewayTestOrderId}
+        setGatewayTestOrderId={setGatewayTestOrderId}
+        gatewayTestLoading={gatewayTestLoading}
+        onGoTab={goTab}
+        onOpenVendorQr={openVendorQR}
+        onGatewayTest={openGatewayTest}
+        onProfileRefresh={() => token && loadData(token)}
+        onSelectTx={setSelectedTx}
+        onSaveSettings={saveSettings}
+        onResetSettings={() => token && loadData(token)}
+        onRequestEvmSave={requestEvmWalletSave}
+        onSaveSettlementWallets={saveSettlementWallets}
+      />
+    </MerchantDashboardShell>
 
-      <div className="container mx-auto px-4 py-6">
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="flex-wrap h-auto gap-1 bg-muted/50 p-1">
-            {[
-              { value: "overview", icon: LayoutDashboard, label: "Overview" },
-              { value: "analytics", icon: BarChart3, label: "Analytics" },
-              { value: "transactions", icon: Receipt, label: "Transactions" },
-              { value: "employees", icon: Users, label: "Employees" },
-              { value: "payment", icon: QrCode, label: "Payment QR" },
-              { value: "ngn-settlement", icon: Building2, label: "NGN Settlement" },
-              { value: "xago-settlement", icon: Landmark, label: "Xago Fiat" },
-              { value: "settings", icon: Settings, label: "Settings" },
-            ].map(({ value, icon: Icon, label }) => (
-              <TabsTrigger
-                key={value}
-                value={value}
-                className="flex items-center gap-1.5 text-xs px-3"
+    <Dialog open={searchOpen} onOpenChange={setSearchOpen}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle>Search workspace</DialogTitle>
+          <DialogDescription>Jump to a page or find a transaction by ID.</DialogDescription>
+        </DialogHeader>
+        <input
+          autoFocus
+          style={{ width: "100%" }}
+          placeholder="Page or transaction ID"
+          value={workspaceQuery}
+          onChange={(e) => setWorkspaceQuery(e.target.value)}
+        />
+        <div style={{ marginTop: 12, display: "flex", flexDirection: "column", gap: 6 }}>
+          {MERCHANT_NAV.filter((n) => n.label.toLowerCase().includes(workspaceQuery.toLowerCase())).map((n) => (
+            <button
+              key={n.id}
+              type="button"
+              className="btn"
+              onClick={() => {
+                goTab(n.id);
+                setSearchOpen(false);
+              }}
+            >
+              {n.label}
+            </button>
+          ))}
+          {transactions
+            .filter((tx) => tx._id.toLowerCase().includes(workspaceQuery.toLowerCase().trim()))
+            .slice(0, 5)
+            .map((tx) => (
+              <button
+                key={tx._id}
+                type="button"
+                className="btn"
+                onClick={() => {
+                  setSelectedTx(tx);
+                  goTab("transactions");
+                  setSearchOpen(false);
+                }}
               >
-                <Icon className="w-3.5 h-3.5" />
-                {label}
-              </TabsTrigger>
+                {tx._id.slice(0, 16)}…
+              </button>
             ))}
-          </TabsList>
-
-          {/* Overview */}
-          <TabsContent value="overview" className="space-y-6">
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              <StatCard title="Total Revenue" value={formatCurrency(analytics.totalRevenue)} icon={DollarSign} description="After all fees" loading={false} gradient="from-green-500 to-emerald-600" />
-              <StatCard title="Transactions" value={analytics.totalTransactions.toString()} icon={Receipt} description="All time" loading={false} gradient="from-blue-500 to-cyan-500" />
-              <StatCard title="Platform Fees Paid" value={formatCurrency(analytics.totalPlatformFees)} icon={Wallet} description="1.6% of volume" loading={false} gradient="from-violet-500 to-purple-600" />
-              <StatCard title="Fee Structure" value="1.6%" icon={Building2} description="Platform fee per transaction" loading={false} gradient="from-orange-500 to-amber-500" />
-            </div>
-
-            {/* Charts */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-sm font-semibold">Daily Transactions (7 days)</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <ResponsiveContainer width="100%" height={200}>
-                    <AreaChart data={chartData}>
-                      <defs>
-                        <linearGradient id="txGrad" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.3} />
-                          <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
-                        </linearGradient>
-                      </defs>
-                      <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                      <XAxis dataKey="date" tick={{ fontSize: 10 }} tickFormatter={(v) => v.split(",")[0]} />
-                      <YAxis tick={{ fontSize: 10 }} />
-                      <Tooltip />
-                      <Area type="monotone" dataKey="transactions" stroke="#3b82f6" fill="url(#txGrad)" />
-                    </AreaChart>
-                  </ResponsiveContainer>
-                </CardContent>
-              </Card>
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-sm font-semibold">Revenue by Day (7 days)</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <ResponsiveContainer width="100%" height={200}>
-                    <BarChart data={chartData}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
-                      <XAxis dataKey="date" tick={{ fontSize: 10 }} tickFormatter={(v) => v.split(",")[0]} />
-                      <YAxis tick={{ fontSize: 10 }} tickFormatter={(v) => `$${v}`} />
-                      <Tooltip formatter={(v) => [`$${Number(v).toFixed(2)}`, "Revenue"]} />
-                      <Bar dataKey="revenue" fill="#8b5cf6" radius={[4, 4, 0, 0]} />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </CardContent>
-              </Card>
-            </div>
-
-            {/* Quick QR button */}
-            <Card className="border-dashed">
-              <CardContent className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-6">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-violet-600 flex items-center justify-center">
-                    <QrCode className="w-5 h-5 text-white" />
-                  </div>
-                  <div>
-                    <p className="font-medium text-sm">Quick Payment QR</p>
-                    <p className="text-xs text-muted-foreground">Open vendor QR generator</p>
-                  </div>
-                </div>
-                <Button onClick={openVendorQR} className="bg-gradient-to-r from-blue-500 to-violet-600 text-white border-0">
-                  <ExternalLink className="w-4 h-4 mr-2" />
-                  Open QR Generator
-                </Button>
-              </CardContent>
-            </Card>
-          </TabsContent>
-
-          {/* Transactions */}
-          <TabsContent value="transactions" className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <h2 className="text-lg font-semibold">Transactions</h2>
-                <p className="text-sm text-muted-foreground">{transactions.length} total records</p>
-              </div>
-              <Button variant="outline" size="sm" onClick={exportTransactions}>
-                <Download className="w-4 h-4 mr-2" />
-                Export CSV
-              </Button>
-            </div>
-            <Card>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Date</TableHead>
-                    <TableHead>ID</TableHead>
-                    <TableHead>Net received</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Customer</TableHead>
-                    <TableHead>Fees</TableHead>
-                    <TableHead></TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {transactions.length === 0 ? (
-                    <TableRow>
-                      <TableCell colSpan={7} className="text-center py-12 text-muted-foreground">
-                        <Receipt className="w-10 h-10 mx-auto mb-2 opacity-30" />
-                        No transactions yet. Generate a QR code to accept your first payment.
-                      </TableCell>
-                    </TableRow>
-                  ) : (
-                    transactions.map((tx) => (
-                      <TableRow key={tx._id}>
-                        <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
-                          {new Date(tx.createdAt).toLocaleDateString()}<br />
-                          {new Date(tx.createdAt).toLocaleTimeString()}
-                        </TableCell>
-                        <TableCell className="font-mono text-xs">{tx._id.slice(0, 8)}…</TableCell>
-                        <TableCell className="font-semibold">{formatCurrency(transactionNetUsd(tx))}</TableCell>
-                        <TableCell><StatusBadge status={tx.status} /></TableCell>
-                        <TableCell className="font-mono text-xs">{getCustomerWallet(tx) ? shortAddress(getCustomerWallet(tx)!) : "-"}</TableCell>
-                        <TableCell className="text-xs text-muted-foreground">
-                          {formatCurrency(transactionTotalFeesUsd(tx))}
-                        </TableCell>
-                        <TableCell>
-                          <Button variant="ghost" size="sm" onClick={() => setSelectedTx(tx)}>
-                            <Eye className="w-3.5 h-3.5" />
-                          </Button>
-                        </TableCell>
-                      </TableRow>
-                    ))
-                  )}
-                </TableBody>
-              </Table>
-            </Card>
-          </TabsContent>
-
-          {/* Employees */}
-          <TabsContent value="employees" className="space-y-4">
-            <div>
-              <h2 className="text-lg font-semibold">Employee Commissions</h2>
-              <p className="text-sm text-muted-foreground">Employees earn 0.3% commission per facilitated transaction</p>
-            </div>
-
-            <Card className="bg-blue-50 border-blue-200">
-              <CardContent className="pt-4">
-                <div className="flex items-center gap-3">
-                  <div className="flex-1 space-y-1">
-                    <p className="text-sm font-medium text-blue-800">Business ID (share with employees for signup)</p>
-                    <p className="font-mono text-sm text-blue-700 bg-blue-100 px-3 py-1.5 rounded border border-blue-200">{business?._id}</p>
-                  </div>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => { navigator.clipboard.writeText(business?._id || ""); toast.success("Copied!"); }}
-                    className="border-blue-300 text-blue-700"
-                  >
-                    <Copy className="w-4 h-4" />
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>ID</TableHead>
-                    <TableHead>Name</TableHead>
-                    <TableHead>Wallet</TableHead>
-                    <TableHead>Transactions</TableHead>
-                    <TableHead>Total Earned</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {employeesLoading ? (
-                    <TableRow>
-                      <TableCell colSpan={5} className="text-center py-12 text-muted-foreground">
-                        Loading employees…
-                      </TableCell>
-                    </TableRow>
-                  ) : employees.length === 0 ? (
-                    <TableRow>
-                      <TableCell colSpan={5} className="text-center py-12 text-muted-foreground">
-                        <Users className="w-10 h-10 mx-auto mb-2 opacity-30" />
-                        No employees yet. Share your Business ID for employees to register.
-                      </TableCell>
-                    </TableRow>
-                  ) : (
-                    employees.map((emp) => (
-                      <TableRow key={emp.employeeId}>
-                        <TableCell className="font-mono text-xs">{emp.employeeId}</TableCell>
-                        <TableCell>{emp.fullName}</TableCell>
-                        <TableCell className="font-mono text-xs">{emp.wallet?.usdcAddress ? shortAddress(emp.wallet.usdcAddress) : "-"}</TableCell>
-                        <TableCell>{emp.stats?.totalTransactionsFacilitated || 0}</TableCell>
-                        <TableCell className="font-medium text-green-600">{formatCurrency(emp.commission?.totalEarned || 0)}</TableCell>
-                      </TableRow>
-                    ))
-                  )}
-                </TableBody>
-              </Table>
-            </Card>
-          </TabsContent>
-
-          {/* Payment QR */}
-          <TabsContent value="payment" className="space-y-4">
-            <div>
-              <h2 className="text-lg font-semibold">Payment QR</h2>
-              <p className="text-sm text-muted-foreground">
-                Accept in-person and online payments with Solana and multichain support
-              </p>
-            </div>
-
-            <Card className="border-dashed">
-              <CardContent className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-6">
-                <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-500 to-violet-600 flex items-center justify-center">
-                    <QrCode className="w-6 h-6 text-white" />
-                  </div>
-                  <div>
-                    <p className="font-medium">In-Person QR Generator</p>
-                    <p className="text-sm text-muted-foreground">
-                      Business wallet:{" "}
-                      <span className="font-mono text-xs">
-                        {shortAddress(business?.businessWallet?.publicKey || business?.walletAddress || "") || "Not set"}
-                      </span>
-                    </p>
-                  </div>
-                </div>
-                <Button onClick={openVendorQR} className="bg-gradient-to-r from-blue-500 to-violet-600 text-white border-0">
-                  <ExternalLink className="w-4 h-4 mr-2" />
-                  Open QR Generator
-                </Button>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader className="pb-3">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-violet-500 to-blue-600 flex items-center justify-center">
-                      <Globe className="w-6 h-6 text-white" />
-                    </div>
-                    <div>
-                      <CardTitle className="text-base">Online Payment Gateway</CardTitle>
-                      <CardDescription>
-                        Test SlicePay checkout at pay.slicechain.io (1.6% fee)
-                      </CardDescription>
-                    </div>
-                  </div>
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="space-y-1.5">
-                    <Label className="text-xs">Amount (USD)</Label>
-                    <div className="relative">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground text-sm">$</span>
-                      <Input
-                        type="number"
-                        min="1"
-                        step="0.01"
-                        value={gatewayTestAmount}
-                        onChange={(e) => setGatewayTestAmount(e.target.value)}
-                        className="pl-7"
-                        placeholder="25.00"
-                      />
-                    </div>
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label className="text-xs">Order ID</Label>
-                    <Input
-                      value={gatewayTestOrderId}
-                      onChange={(e) => setGatewayTestOrderId(e.target.value)}
-                      className="font-mono text-xs"
-                      placeholder="TEST-ABC123"
-                    />
-                  </div>
-                </div>
-                <Button
-                  onClick={openGatewayTest}
-                  disabled={gatewayTestLoading || (!business?.businessWallet?.publicKey && !business?.walletAddress)}
-                  className="w-full bg-gradient-to-r from-violet-500 to-blue-600 text-white border-0"
-                >
-                  {gatewayTestLoading
-                    ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Opening checkout…</>
-                    : <><ExternalLink className="w-4 h-4 mr-2" />Launch Test Checkout</>
-                  }
-                </Button>
-                {!business?.businessWallet?.publicKey && !business?.walletAddress && (
-                  <p className="text-xs text-amber-600 flex items-center gap-1.5">
-                    <AlertTriangle className="w-3 h-3" />
-                    Set a wallet address in Settings to test the gateway.
-                  </p>
-                )}
-              </CardContent>
-            </Card>
-
-            <StaticStablecoinQrList
-              token={token || ""}
-              businessId={business?._id}
-              businessName={business?.businessName}
-              businessWallet={
-                business?.businessWallet?.publicKey || business?.walletAddress || undefined
-              }
-            />
-
-            <XagoRampWidget
-              token={token || ""}
-              business={business}
-              compact
-              context="pos"
-              demoMode={demoMode}
-              onProfileRefresh={() => token && loadData(token)}
-            />
-          </TabsContent>
-
-          {/* Analytics */}
-          <TabsContent value="analytics" className="space-y-6">
-            <AnalyticsPanel businessId={business?._id || ""} token={token || ""} demoMode={demoMode} />
-          </TabsContent>
-
-          {/* Xago multi-currency fiat ramps */}
-          <TabsContent value="xago-settlement" className="space-y-4">
-            <XagoSettlementPanel
-              token={token || ""}
-              business={business}
-              demoMode={demoMode}
-              onProfileRefresh={() => {
-                setActiveTab("xago-settlement");
-                if (token) loadData(token);
-              }}
-            />
-          </TabsContent>
-
-          {/* NGN Settlement (PAJ) */}
-          <TabsContent value="ngn-settlement" className="space-y-4">
-            <PajSettlementPanel
-              token={token || ""}
-              business={business}
-              demoMode={demoMode}
-              onProfileRefresh={() => {
-                setActiveTab("ngn-settlement");
-                if (token) loadData(token);
-              }}
-            />
-          </TabsContent>
-
-          {/* Settings */}
-          <TabsContent value="settings" className="space-y-4">
-            <div>
-              <h2 className="text-lg font-semibold">Business Settings</h2>
-              <p className="text-sm text-muted-foreground">
-                {demoMode
-                  ? "Preview settings - changes are not saved in demo mode"
-                  : "Update your business information and preferences"}
-              </p>
-            </div>
-            <Card>
-              <CardContent className="pt-6 space-y-4">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label>Business Name</Label>
-                    <Input
-                      value={settingsForm.businessName}
-                      onChange={(e) => setSettingsForm((p) => ({ ...p, businessName: e.target.value }))}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Contact Email</Label>
-                    <Input
-                      type="email"
-                      value={settingsForm.contactEmail}
-                      onChange={(e) => setSettingsForm((p) => ({ ...p, contactEmail: e.target.value }))}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Contact Phone</Label>
-                    <Input
-                      type="tel"
-                      value={settingsForm.contactPhone}
-                      onChange={(e) => setSettingsForm((p) => ({ ...p, contactPhone: e.target.value }))}
-                    />
-                  </div>
-                  <div className="space-y-2 md:col-span-2">
-                    <Label>Settlement wallets</Label>
-                    <WalletSetupGuide />
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Solana payout wallet</Label>
-                    <Input
-                      readOnly
-                      value={settingsForm.walletAddress}
-                      placeholder="Not configured"
-                      className="font-mono text-sm bg-muted cursor-not-allowed"
-                    />
-                    {solanaWalletLocked ? (
-                      <p className="text-xs text-muted-foreground">
-                        Solana payout wallet is locked after onboarding.
-                      </p>
-                    ) : (
-                      <p className="text-xs text-muted-foreground">
-                        Set during onboarding. Contact support if you need help.
-                      </p>
-                    )}
-                  </div>
-                  <div className="space-y-2">
-                    <Label>Ethereum (0x) payout wallet on Avalanche (USDC)</Label>
-                    <Input
-                      value={settingsForm.evmWalletAddress}
-                      onChange={(e) => setSettingsForm((p) => ({ ...p, evmWalletAddress: e.target.value }))}
-                      placeholder="0x…"
-                      className={`font-mono text-sm ${evmWalletLocked ? "bg-muted cursor-not-allowed" : ""}`}
-                      spellCheck={false}
-                      autoComplete="off"
-                      readOnly={evmWalletLocked}
-                      disabled={demoMode || evmWalletLocked}
-                    />
-                    {evmWalletLocked ? (
-                      <p className="text-xs text-muted-foreground">
-                        Avalanche (0x) payout wallet is locked. Contact support to change it.
-                      </p>
-                    ) : null}
-                    {(settlementWallets?.bothWalletsConfigured || settlementWallets?.dualSettlement) ? (
-                      <p className="text-xs text-green-700">
-                        Solana payments pay to your Solana wallet; EVM payments settle on Avalanche to your 0x wallet. Other rails (e.g. Lightning, Tron) use the platform&apos;s cheapest bridge path.
-                      </p>
-                    ) : settlementWallets?.needsEvmWallet ? (
-                      <p className="text-xs text-amber-700">Add your 0x wallet — required with your Solana wallet for all merchants.</p>
-                    ) : settlementWallets?.needsSolanaWallet ? (
-                      <p className="text-xs text-amber-700">Add your Solana wallet — required with your 0x wallet for all merchants.</p>
-                    ) : null}
-                  </div>
-                </div>
-                {(evmWalletLocked || solanaWalletLocked) && !demoMode ? (
-                  <div className="rounded-lg border border-border bg-muted/40 p-4 space-y-3">
-                    <p className="text-sm text-muted-foreground">
-                      Settlement wallets and other verified account details are locked for security. To request a
-                      change, contact SlicePay support with your business name and registered email.
-                    </p>
-                    <Button variant="outline" asChild>
-                      <a href={supportContactUrl} target="_blank" rel="noopener noreferrer">
-                        <LifeBuoy className="w-4 h-4 mr-2" />
-                        Contact support
-                        <ExternalLink className="w-3.5 h-3.5 ml-2 opacity-70" />
-                      </a>
-                    </Button>
-                  </div>
-                ) : null}
-                {!demoMode && !evmWalletLocked && (
-                  <Button
-                    type="button"
-                    variant="secondary"
-                    onClick={() => requestEvmWalletSave()}
-                    disabled={savingEvmWallet}
-                  >
-                    {savingEvmWallet ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Saving wallet…</> : "Save settlement wallet"}
-                  </Button>
-                )}
-                <div className="flex items-center gap-3">
-                  <Switch
-                    checked={settingsForm.emailNotifications}
-                    onCheckedChange={(v) => setSettingsForm((p) => ({ ...p, emailNotifications: v }))}
-                  />
-                  <Label>Email notifications for new transactions</Label>
-                </div>
-                <div className="flex gap-3 pt-2">
-                  <Button onClick={saveSettings} disabled={savingSettings || demoMode} className="flex-1">
-                    {savingSettings ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Saving…</> : demoMode ? "Demo - not saved" : "Save Settings"}
-                  </Button>
-                  <Button variant="outline" onClick={() => token && loadData(token)}>Reset</Button>
-                </div>
-              </CardContent>
-            </Card>
-          </TabsContent>
-        </Tabs>
-      </div>
+        </div>
+      </DialogContent>
+    </Dialog>
 
       <Dialog open={evmWalletConfirmOpen} onOpenChange={setEvmWalletConfirmOpen}>
         <DialogContent className="max-w-md">
@@ -1052,7 +610,7 @@ function BusinessDashboard() {
               onClick={() => {
                 sessionStorage.setItem("slicepay_evm_wallet_prompt_dismissed", "1");
                 setEvmWalletPromptOpen(false);
-                setActiveTab("settings");
+                goTab("settings");
               }}
             >
               Later
@@ -1118,7 +676,7 @@ function BusinessDashboard() {
         </DialogContent>
       </Dialog>
       <ClientErrorLogger source={demoMode ? "business-demo-dashboard" : "business-dashboard"} />
-    </div>
+    </>
   );
 }
 
