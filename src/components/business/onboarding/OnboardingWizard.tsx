@@ -226,8 +226,8 @@ export default function OnboardingWizard() {
         : "A phone number is required. Please add one below.";
     }
     if (!normalizeTaxId(taxId)) return "Business tax or registration ID is required.";
-    if (!SOLANA_WALLET_RE.test(solanaWallet.trim())) {
-      return "Enter a valid Solana wallet address (32–44 base58 characters).";
+    if (solanaWallet.trim() && !SOLANA_WALLET_RE.test(solanaWallet.trim())) {
+      return "Enter a valid Solana wallet address (32–44 base58 characters), or leave it blank.";
     }
     if (!EVM_WALLET_RE.test(evmWallet.trim())) {
       return "Enter a valid Ethereum (0x) wallet address for Avalanche USDC payouts.";
@@ -277,7 +277,7 @@ export default function OnboardingWizard() {
         city: registeredAddress.city.trim(),
         state: registeredAddress.state.trim(),
         taxId: normalizeTaxId(taxId),
-        solanaWallet: solanaWallet.trim(),
+        solanaWallet: solanaWallet.trim() || undefined,
         evmWallet: evmWallet.trim(),
         staffCount: Number(staffCount),
         registeredAddress: {
@@ -420,19 +420,7 @@ export default function OnboardingWizard() {
                   </div>
                   <WalletSetupGuide className="ob-full-width" />
                   <div className="ob-field">
-                    <label htmlFor="ob-wallet-sol">Solana payout wallet</label>
-                    <input
-                      id="ob-wallet-sol"
-                      value={solanaWallet}
-                      onChange={(e) => setSolanaWallet(e.target.value)}
-                      placeholder="Base58 public key"
-                      required
-                      spellCheck={false}
-                      autoComplete="off"
-                    />
-                  </div>
-                  <div className="ob-field">
-                    <label htmlFor="ob-wallet-evm">Ethereum (0x) payout wallet</label>
+                    <label htmlFor="ob-wallet-evm">Avalanche payout wallet (0x)</label>
                     <input
                       id="ob-wallet-evm"
                       value={evmWallet}

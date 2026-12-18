@@ -326,17 +326,20 @@ export const employeeApi = {
       evmSettlementEnabled: boolean;
     }>(`/employee/register-requirements?businessId=${encodeURIComponent(businessId)}`),
 
-  register: (data: {
-    fullName: string;
-    email: string;
-    password: string;
-    businessId: string;
-    walletAddress: string;
-    evmAddress?: string;
-  }) =>
+  register: (
+    data: {
+      fullName: string;
+      email: string;
+      password: string;
+      businessId: string;
+      walletAddress: string;
+      evmAddress?: string;
+    },
+    turnstileToken?: string
+  ) =>
     apiFetch("/employee/register", {
       method: "POST",
-      body: JSON.stringify(data),
+      body: JSON.stringify({ ...data, turnstileToken }),
     }),
 
   updateCommissionWallet: (token: string, evmAddress: string) =>
@@ -873,9 +876,13 @@ export interface Transaction {
   };
   settlement?: {
     netAmount?: number;
+    invoiceUsd?: number;
+    settlementBaseUsd?: number;
+    landedUsd?: number;
     method?: string;
     processed?: boolean;
   };
+  notes?: string;
   rewards?: {
     pizzaTokensDistributed?: number;
     /** @deprecated use sliceRewardsDistributed */
@@ -1468,7 +1475,8 @@ export interface FoundingMerchantKycPayload {
   city: string;
   state: string;
   taxId: string;
-  solanaWallet: string;
+  /** Optional — EVM-only merchants can omit Solana payout wallet. */
+  solanaWallet?: string;
   evmWallet: string;
   staffCount: number;
   registeredAddress: {

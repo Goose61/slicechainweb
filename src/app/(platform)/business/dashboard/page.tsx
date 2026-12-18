@@ -17,6 +17,9 @@ import {
   transactionEmployeeFeeUsd,
   transactionTotalFeesUsd,
   transactionGrossUsd,
+  transactionInvoiceUsd,
+  transactionSettlementBaseUsd,
+  transactionUsedLandedSettlement,
 } from "@/lib/transactionDisplay";
 import { homeUrl, marketingUrl } from "@/lib/siteUrl";
 import { buildQrTerminalUrl } from "@/lib/qrTerminalUrl";
@@ -989,7 +992,7 @@ function BusinessDashboard() {
             <DialogTitle>Confirm your Avalanche payout wallet</DialogTitle>
             <DialogDescription>
               USDC from Avalanche and other EVM checkouts will be sent to this address. It cannot be changed later
-              without contacting support. Make sure this is the 0x wallet you control (e.g. MetaMask on Avalanche).
+              without contacting support. Use a wallet you control (we recommend Bitget Wallet on Avalanche).
             </DialogDescription>
           </DialogHeader>
           <div className="rounded-md border bg-muted/50 p-3 font-mono text-sm break-all">
@@ -1018,7 +1021,7 @@ function BusinessDashboard() {
           <DialogHeader>
             <DialogTitle>Add your Avalanche settlement wallet</DialogTitle>
             <DialogDescription>
-              Customers paying with USDC on Avalanche settle directly to your 0x wallet with no bridge fees. Paste the same address you use in MetaMask.
+              Add your Bitget (or other) 0x wallet for Avalanche USDC payouts. Solana checkout still works — we settle you on Avalanche automatically.
             </DialogDescription>
           </DialogHeader>
           <WalletSetupGuide className="mb-3" />
@@ -1075,7 +1078,14 @@ function BusinessDashboard() {
               </div>
               {[
                 ["Transaction ID", <span key="id" className="font-mono text-xs">{selectedTx._id}</span>],
-                ["Customer payment total", formatCurrency(transactionGrossUsd(selectedTx))],
+                ["Invoice amount", formatCurrency(transactionInvoiceUsd(selectedTx))],
+                ...(transactionGrossUsd(selectedTx) > transactionInvoiceUsd(selectedTx) + 0.000_1
+                  ? [["Customer payment total", formatCurrency(transactionGrossUsd(selectedTx))] as const]
+                  : []),
+                ...(transactionSettlementBaseUsd(selectedTx) != null
+                  && transactionUsedLandedSettlement(selectedTx)
+                  ? [["USDC settled (after bridge)", formatCurrency(transactionSettlementBaseUsd(selectedTx)!)] as const]
+                  : []),
                 ["Status", <StatusBadge key="status" status={selectedTx.status} />],
                 ["Date", new Date(selectedTx.createdAt).toLocaleString()],
                 ["Customer wallet", getCustomerWallet(selectedTx) ? shortAddress(getCustomerWallet(selectedTx)!) : "-"],

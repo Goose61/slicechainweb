@@ -7,8 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { customerApi } from "@/lib/api";
-import { TurnstileWidget } from "@/components/turnstile-widget";
 import { useTurnstile } from "@/hooks/useTurnstile";
+import { TurnstileBlock } from "@/components/turnstile-block";
 import { toast } from "sonner";
 import Link from "next/link";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
@@ -24,7 +24,18 @@ export default function CustomerLoginPage() {
   const [forgotMode, setForgotMode] = useState(false);
   const [forgotLoading, setForgotLoading] = useState(false);
   const [honeypot, setHoneypot] = useState("");
-  const { siteKey, turnstileRequired, widgetRef, getToken, onVerify, onExpire, onError, resetToken } = useTurnstile();
+  const {
+    siteKey,
+    loading: turnstileLoading,
+    loadError: turnstileLoadError,
+    turnstileRequired,
+    widgetRef,
+    getToken,
+    onVerify,
+    onExpire,
+    onError,
+    resetToken,
+  } = useTurnstile();
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
@@ -84,9 +95,15 @@ export default function CustomerLoginPage() {
             <Label htmlFor="email-forgot" className="text-white">Email</Label>
             <Input id="email-forgot" type="email" placeholder="you@example.com" value={email} onChange={(e) => setEmail(e.target.value)} className="bg-white/10 border-white/20 text-white placeholder:text-slate-400" required />
           </div>
-          {siteKey ? (
-            <TurnstileWidget ref={widgetRef} siteKey={siteKey} onVerify={onVerify} onExpire={onExpire} onError={onError} />
-          ) : null}
+          <TurnstileBlock
+            siteKey={siteKey}
+            loading={turnstileLoading}
+            loadError={turnstileLoadError}
+            widgetRef={widgetRef}
+            onVerify={onVerify}
+            onExpire={onExpire}
+            onError={onError}
+          />
           <Button type="submit" disabled={forgotLoading} className="w-full bg-gradient-to-r from-orange-500 to-rose-500 text-white border-0">
             {forgotLoading ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Sending…</> : "Send Reset Email"}
           </Button>
@@ -114,9 +131,15 @@ export default function CustomerLoginPage() {
             <input id="remember" type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="rounded" />
             <Label htmlFor="remember" className="text-slate-300 text-sm font-normal cursor-pointer">Remember me</Label>
           </div>
-          {siteKey ? (
-            <TurnstileWidget ref={widgetRef} siteKey={siteKey} onVerify={onVerify} onExpire={onExpire} onError={onError} />
-          ) : null}
+          <TurnstileBlock
+            siteKey={siteKey}
+            loading={turnstileLoading}
+            loadError={turnstileLoadError}
+            widgetRef={widgetRef}
+            onVerify={onVerify}
+            onExpire={onExpire}
+            onError={onError}
+          />
           <Button type="submit" disabled={loading} className="w-full bg-gradient-to-r from-orange-500 to-rose-500 hover:opacity-90 text-white border-0">
             {loading ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Signing in…</> : "Sign In"}
           </Button>

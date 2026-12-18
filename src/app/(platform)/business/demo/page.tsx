@@ -7,8 +7,8 @@ import { homeUrl } from "@/lib/siteUrl";
 import { Pizza, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
-import { TurnstileWidget } from "@/components/turnstile-widget";
 import { useTurnstile } from "@/hooks/useTurnstile";
+import { TurnstileBlock } from "@/components/turnstile-block";
 
 const DEMO_STORAGE_KEYS = ["businessToken", "businessEmail", "businessType", "businessId", "demoMode"] as const;
 
@@ -52,13 +52,15 @@ export default function BusinessDemoPage() {
         </div>
         <h1 className="text-xl font-semibold text-white">Preview the merchant dashboard</h1>
         <p className="text-slate-400 text-sm">Confirm you are a person, then we open Aseem&apos;s Dough Palooza.</p>
-        {turnstileLoading ? (
-          <p className="text-slate-400 text-sm">Loading security check…</p>
-        ) : siteKey ? (
-          <TurnstileWidget ref={widgetRef} siteKey={siteKey} onVerify={onVerify} onExpire={onExpire} onError={onError} />
-        ) : loadError ? (
-          <p className="text-rose-400 text-sm">Security check unavailable. Refresh and try again.</p>
-        ) : null}
+        <TurnstileBlock
+          siteKey={siteKey}
+          loading={turnstileLoading}
+          loadError={loadError}
+          widgetRef={widgetRef}
+          onVerify={onVerify}
+          onExpire={onExpire}
+          onError={onError}
+        />
         {error ? <p className="text-rose-300 text-sm">{error}</p> : null}
         <Button
           className="w-full bg-gradient-to-r from-orange-500 to-rose-500 text-white border-0"

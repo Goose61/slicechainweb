@@ -6,8 +6,8 @@ import { useEffect, useState } from "react";
 import { foundingMerchantApi } from "@/lib/api";
 import { trackEvent } from "@/lib/gtag";
 import { TermsConsentCheckbox } from "@/components/legal/TermsConsentCheckbox";
-import { TurnstileWidget } from "@/components/turnstile-widget";
 import { useTurnstile } from "@/hooks/useTurnstile";
+import { TurnstileBlock } from "@/components/turnstile-block";
 
 interface Props {
   open: boolean;
@@ -49,6 +49,8 @@ export function FoundingMerchantSignupModal({
   const [error, setError] = useState("");
   const {
     siteKey,
+    loading: turnstileLoading,
+    loadError: turnstileLoadError,
     turnstileRequired,
     widgetRef,
     getToken,
@@ -301,15 +303,16 @@ export function FoundingMerchantSignupModal({
                 <span>{foundingMerchant.updatesOptIn}</span>
               </label>
 
-              {siteKey ? (
-                <TurnstileWidget
-                  ref={widgetRef}
-                  siteKey={siteKey}
-                  onVerify={onVerify}
-                  onExpire={onExpire}
-                  onError={onError}
-                />
-              ) : null}
+              <TurnstileBlock
+                siteKey={siteKey}
+                loading={turnstileLoading}
+                loadError={turnstileLoadError}
+                widgetRef={widgetRef}
+                onVerify={onVerify}
+                onExpire={onExpire}
+                onError={onError}
+                theme="light"
+              />
 
               {error && <p className="fm-form-error" role="alert">{error}</p>}
 

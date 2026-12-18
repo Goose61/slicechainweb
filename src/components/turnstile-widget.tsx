@@ -77,6 +77,8 @@ export const TurnstileWidget = forwardRef<TurnstileWidgetHandle, TurnstileWidget
             "expired-callback": () => onExpireRef.current?.(),
             "error-callback": () => onErrorRef.current?.(),
             theme,
+            retry: "auto",
+            "refresh-expired": "auto",
           });
         })
         .catch((err) => {

@@ -7,8 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { businessApi } from "@/lib/api";
-import { TurnstileWidget } from "@/components/turnstile-widget";
 import { useTurnstile } from "@/hooks/useTurnstile";
+import { TurnstileBlock } from "@/components/turnstile-block";
 import { toast } from "sonner";
 import Link from "next/link";
 import { Eye, EyeOff, Loader2 } from "lucide-react";
@@ -110,9 +110,15 @@ export default function BusinessLoginPage() {
               required
             />
           </div>
-          {siteKey ? (
-            <TurnstileWidget ref={widgetRef} siteKey={siteKey} onVerify={onVerify} onExpire={onExpire} onError={onError} />
-          ) : null}
+          <TurnstileBlock
+            siteKey={siteKey}
+            loading={turnstileLoading}
+            loadError={loadError}
+            widgetRef={widgetRef}
+            onVerify={onVerify}
+            onExpire={onExpire}
+            onError={onError}
+          />
           <Button
             type="submit"
             disabled={forgotLoading}
@@ -187,13 +193,15 @@ export default function BusinessLoginPage() {
           </Label>
         </div>
 
-        {turnstileLoading ? (
-          <p className="text-slate-400 text-sm text-center">Loading security check…</p>
-        ) : siteKey ? (
-          <TurnstileWidget ref={widgetRef} siteKey={siteKey} onVerify={onVerify} onExpire={onExpire} onError={onError} />
-        ) : loadError ? (
-          <p className="text-rose-400 text-sm text-center">Security check unavailable. Please refresh and try again.</p>
-        ) : null}
+        <TurnstileBlock
+          siteKey={siteKey}
+          loading={turnstileLoading}
+          loadError={loadError}
+          widgetRef={widgetRef}
+          onVerify={onVerify}
+          onExpire={onExpire}
+          onError={onError}
+        />
 
         <Button
           type="submit"

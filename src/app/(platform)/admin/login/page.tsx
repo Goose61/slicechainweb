@@ -7,8 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { adminApi } from "@/lib/api";
-import { TurnstileWidget } from "@/components/turnstile-widget";
 import { useTurnstile } from "@/hooks/useTurnstile";
+import { TurnstileBlock } from "@/components/turnstile-block";
 import { toast } from "sonner";
 import { Eye, EyeOff, Loader2, Shield } from "lucide-react";
 
@@ -19,7 +19,18 @@ export default function AdminLoginPage() {
   const [showPw, setShowPw] = useState(false);
   const [remember, setRemember] = useState(false);
   const [loading, setLoading] = useState(false);
-  const { siteKey, turnstileRequired, widgetRef, getToken, onVerify, onExpire, onError, resetToken } = useTurnstile();
+  const {
+    siteKey,
+    loading: turnstileLoading,
+    loadError: turnstileLoadError,
+    turnstileRequired,
+    widgetRef,
+    getToken,
+    onVerify,
+    onExpire,
+    onError,
+    resetToken,
+  } = useTurnstile();
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -38,7 +49,28 @@ export default function AdminLoginPage() {
       router.push("/admin/dashboard");
     } catch (err: unknown) {
       resetToken();
-      toast.error(err instanceof Error ? err.message : "Login failed.");
+      const e = err as Error & { status?: number; code?: string };
+      if (e.code === "TURNSTILE_MISSING" || e.code === "TURNSTILE_FAILED") {
+        toast.error(e.message || "Security check failed. Complete Turnstile and try again.");
+        return;
+      }
+      if (
+        e.status === 401 &&
+        /@/i.test(username) &&
+        !/pizzaplatform\.com$/i.test(username.trim())
+      ) {
+        toast.error(
+          "No platform admin account for that email. Merchants sign in under Business Dashboard.",
+          {
+            action: {
+              label: "Business login",
+              onClick: () => router.push("/business/login/"),
+            },
+          }
+        );
+        return;
+      }
+      toast.error(e.message || "Login failed.");
     } finally {
       setLoading(false);
     }
@@ -47,7 +79,7 @@ export default function AdminLoginPage() {
   return (
     <AuthCard
       title="Platform Admin"
-      description="Super admin access - restricted"
+      description="Super admin only — merchants and staff use /portal"
       gradient="from-slate-600 to-slate-800"
       backHref="/"
     >
@@ -89,9 +121,15 @@ export default function AdminLoginPage() {
           <input id="remember" type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} className="rounded" />
           <Label htmlFor="remember" className="text-slate-300 text-sm font-normal cursor-pointer">Remember on this device</Label>
         </div>
-        {siteKey ? (
-          <TurnstileWidget ref={widgetRef} siteKey={siteKey} onVerify={onVerify} onExpire={onExpire} onError={onError} />
-        ) : null}
+        <TurnstileBlock
+          siteKey={siteKey}
+          loading={turnstileLoading}
+          loadError={turnstileLoadError}
+          widgetRef={widgetRef}
+          onVerify={onVerify}
+          onExpire={onExpire}
+          onError={onError}
+        />
         <Button type="submit" disabled={loading} className="w-full bg-gradient-to-r from-slate-600 to-slate-800 hover:opacity-90 text-white border-0">
           {loading ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Verifying…</> : "Sign In"}
         </Button>

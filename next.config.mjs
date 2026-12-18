@@ -25,7 +25,7 @@ const securityHeaders = [
   },
   {
     key: "Cross-Origin-Opener-Policy",
-    value: "same-origin",
+    value: "same-origin-allow-popups",
   },
   {
     key: "Cross-Origin-Resource-Policy",
@@ -40,7 +40,7 @@ const securityHeaders = [
       `style-src 'self' 'unsafe-inline' https://fonts.googleapis.com ${turnstileOrigins}`,
       "font-src 'self' https://fonts.gstatic.com data:",
       "img-src 'self' data: https:",
-      `connect-src 'self' http://localhost:7000 https://api.slicechain.io ${turnstileOrigins} https://cloudflareinsights.com https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://www.googletagmanager.com`,
+      `connect-src 'self' http://localhost:7000 https://api.slicechain.io https://app.slicechain.io https://slicechain.io https://www.slicechain.io ${turnstileOrigins} https://cloudflareinsights.com https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://www.googletagmanager.com`,
       `frame-src 'self' ${turnstileOrigins}`,
       `child-src ${turnstileOrigins}`,
       "frame-ancestors 'none'",

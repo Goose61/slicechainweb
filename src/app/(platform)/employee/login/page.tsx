@@ -7,8 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { employeeApi } from "@/lib/api";
-import { TurnstileWidget } from "@/components/turnstile-widget";
 import { useTurnstile } from "@/hooks/useTurnstile";
+import { TurnstileBlock } from "@/components/turnstile-block";
 import { toast } from "sonner";
 import Link from "next/link";
 import { Eye, EyeOff, Loader2, Zap, X, UserCircle2 } from "lucide-react";
@@ -59,7 +59,18 @@ export default function EmployeeLoginPage() {
   const [remember, setRemember] = useState(true);
   const [loading, setLoading] = useState(false);
   const [forgotMode, setForgotMode] = useState(false);
-  const { siteKey, turnstileRequired, widgetRef, getToken, onVerify, onExpire, onError } = useTurnstile();
+  const {
+    siteKey,
+    loading: turnstileLoading,
+    loadError: turnstileLoadError,
+    turnstileRequired,
+    widgetRef,
+    getToken,
+    onVerify,
+    onExpire,
+    onError,
+    resetToken,
+  } = useTurnstile();
   const [forgotEmail, setForgotEmail] = useState("");
   const [forgotLoading, setForgotLoading] = useState(false);
   const [honeypot, setHoneypot] = useState("");
@@ -138,6 +149,7 @@ export default function EmployeeLoginPage() {
       toast.success(data.message || "If an account exists, a reset email has been sent.");
       setForgotMode(false);
     } catch (err: unknown) {
+      resetToken();
       toast.error(err instanceof Error ? err.message : "Failed to send reset email.");
     } finally {
       setForgotLoading(false);
@@ -195,9 +207,15 @@ export default function EmployeeLoginPage() {
             />
             <p className="text-xs text-slate-400">Use the email you registered with, not your Employee ID.</p>
           </div>
-          {siteKey ? (
-            <TurnstileWidget ref={widgetRef} siteKey={siteKey} onVerify={onVerify} onExpire={onExpire} onError={onError} />
-          ) : null}
+          <TurnstileBlock
+            siteKey={siteKey}
+            loading={turnstileLoading}
+            loadError={turnstileLoadError}
+            widgetRef={widgetRef}
+            onVerify={onVerify}
+            onExpire={onExpire}
+            onError={onError}
+          />
           <Button
             type="submit"
             disabled={forgotLoading}

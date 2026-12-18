@@ -10,12 +10,26 @@ import { customerApi } from "@/lib/api";
 import { toast } from "sonner";
 import { Loader2, CheckCircle } from "lucide-react";
 import { TermsConsentCheckbox } from "@/components/legal/TermsConsentCheckbox";
+import { useTurnstile } from "@/hooks/useTurnstile";
+import { TurnstileBlock } from "@/components/turnstile-block";
 
 export default function CustomerRegisterPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [form, setForm] = useState({ fullName: "", email: "", password: "", confirmPassword: "", acceptTerms: false });
+  const {
+    siteKey,
+    loading: turnstileLoading,
+    loadError: turnstileLoadError,
+    turnstileRequired,
+    widgetRef,
+    getToken,
+    onVerify,
+    onExpire,
+    onError,
+    resetToken,
+  } = useTurnstile();
 
   function update(f: string, v: string) { setForm((p) => ({ ...p, [f]: v })); }
 
@@ -26,12 +40,24 @@ export default function CustomerRegisterPage() {
       return;
     }
     if (form.password !== form.confirmPassword) { toast.error("Passwords don't match."); return; }
+    const turnstileToken = getToken();
+    if (turnstileRequired && !turnstileToken) {
+      toast.error("Please complete the security check.");
+      return;
+    }
+    const nameParts = form.fullName.trim().split(/\s+/).filter(Boolean);
+    const firstName = nameParts[0] || "";
+    const lastName = nameParts.slice(1).join(" ") || firstName;
     setLoading(true);
     try {
-      await customerApi.register({ fullName: form.fullName, email: form.email, password: form.password });
+      await customerApi.register(
+        { firstName, lastName, email: form.email, password: form.password },
+        turnstileToken || undefined
+      );
       setSubmitted(true);
       toast.success("Account created!");
     } catch (err: unknown) {
+      resetToken();
       toast.error(err instanceof Error ? err.message : "Registration failed.");
     } finally {
       setLoading(false);
@@ -74,6 +100,15 @@ export default function CustomerRegisterPage() {
         <TermsConsentCheckbox
           checked={form.acceptTerms}
           onChange={(checked) => setForm((p) => ({ ...p, acceptTerms: checked }))}
+        />
+        <TurnstileBlock
+          siteKey={siteKey}
+          loading={turnstileLoading}
+          loadError={turnstileLoadError}
+          widgetRef={widgetRef}
+          onVerify={onVerify}
+          onExpire={onExpire}
+          onError={onError}
         />
         <Button type="submit" disabled={loading} className="w-full bg-gradient-to-r from-orange-500 to-rose-500 text-white border-0">
           {loading ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" />Creating…</> : "Create Account"}

@@ -7,8 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { HoneypotField } from "@/components/honeypot-field";
-import { TurnstileWidget } from "@/components/turnstile-widget";
 import { useTurnstile } from "@/hooks/useTurnstile";
+import { TurnstileBlock } from "@/components/turnstile-block";
 import { authApi } from "@/lib/api";
 import { toast } from "sonner";
 import Link from "next/link";
@@ -24,7 +24,18 @@ function ResetPasswordForm() {
   const [showPw, setShowPw] = useState(false);
   const [loading, setLoading] = useState(false);
   const [honeypot, setHoneypot] = useState("");
-  const { siteKey, loading: turnstileLoading, turnstileRequired, widgetRef, getToken, onVerify, onExpire, onError, resetToken } = useTurnstile();
+  const {
+    siteKey,
+    loading: turnstileLoading,
+    loadError: turnstileLoadError,
+    turnstileRequired,
+    widgetRef,
+    getToken,
+    onVerify,
+    onExpire,
+    onError,
+    resetToken,
+  } = useTurnstile();
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -112,15 +123,15 @@ function ResetPasswordForm() {
         />
       </div>
 
-      {!turnstileLoading && siteKey ? (
-        <TurnstileWidget
-          ref={widgetRef}
-          siteKey={siteKey}
-          onVerify={onVerify}
-          onExpire={onExpire}
-          onError={onError}
-        />
-      ) : null}
+      <TurnstileBlock
+        siteKey={siteKey}
+        loading={turnstileLoading}
+        loadError={turnstileLoadError}
+        widgetRef={widgetRef}
+        onVerify={onVerify}
+        onExpire={onExpire}
+        onError={onError}
+      />
 
       <p className="text-xs text-slate-400 leading-relaxed">
         Use at least 8 characters with uppercase, lowercase, a number, and a special character.
