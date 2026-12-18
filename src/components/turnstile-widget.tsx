@@ -7,7 +7,7 @@ import {
   useImperativeHandle,
   useRef,
 } from "react";
-import { loadTurnstile } from "@/lib/turnstile-loader";
+import { loadTurnstile, type TurnstileRenderOptions } from "@/lib/turnstile-loader";
 
 interface TurnstileWidgetProps {
   siteKey: string;
@@ -71,7 +71,7 @@ export const TurnstileWidget = forwardRef<TurnstileWidgetHandle, TurnstileWidget
             turnstile.remove(widgetIdRef.current);
             widgetIdRef.current = null;
           }
-          widgetIdRef.current = turnstile.render(containerRef.current, {
+          const renderOptions: TurnstileRenderOptions = {
             sitekey: siteKey,
             callback: (token: string) => onVerifyRef.current(token),
             "expired-callback": () => onExpireRef.current?.(),
@@ -79,7 +79,8 @@ export const TurnstileWidget = forwardRef<TurnstileWidgetHandle, TurnstileWidget
             theme,
             retry: "auto",
             "refresh-expired": "auto",
-          });
+          };
+          widgetIdRef.current = turnstile.render(containerRef.current, renderOptions);
         })
         .catch((err) => {
           console.error("Turnstile load error:", err);
